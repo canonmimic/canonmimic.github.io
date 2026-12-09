@@ -81,8 +81,8 @@
    "sha256": "da70a93aeb84391287234f9b8e5395e13ef9f2403ebf77f4b886db6479b8f493"
   },
   "build-your-own-robot/index.html": {
-   "bytes": 32831,
-   "sha256": "3a7af77945f2d920d259e293edd50c2231550c76b2561411b9d938691e6a0713"
+   "bytes": 33013,
+   "sha256": "6ee95d04a9339ab0758759b8404238b58de5d6c462119254aea4fb38968d0e82"
   },
   "build-your-own-robot/live.js": {
    "bytes": 29607,
@@ -257,12 +257,16 @@
    "sha256": "762861fb039ac100e035de950ab185488a07f4408380994f7f7c0cd97117df06"
   },
   "index.html": {
-   "bytes": 48557,
-   "sha256": "9ebbdd376f334920523fe33c1581cf417a2392d4024835aeb713a211ddefa244"
+   "bytes": 49148,
+   "sha256": "a7e7378e5b47cd59ffe8c9f4c5e01c846ddc2ea78084c575b3dc6e10d382d87f"
   },
   "static/fonts/InterVariable.woff2": {
    "bytes": 352240,
    "sha256": "693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3"
+  },
+  "static/images/byor_card.jpg": {
+   "bytes": 59127,
+   "sha256": "e0d3c0b112219b287e1d37eb81668f70ad13ceb9dc5ed08155dda0893f2c71c5"
   },
   "static/images/iface_v1/explode_g1.webp": {
    "bytes": 521642,
@@ -367,5 +371,5 @@
  },
  "launch_edits": "launch_patch_v1.py",
  "made_from_draft": "w06.html",
- "total_bytes": 274590828
+ "total_bytes": 274650728
 }
