@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="studio">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build Your Own Robot</title>
+<meta name="claude:search" content="Interactive 3D builder for a humanoid motion-tracking policy, laid out like a game's character creator. Pick one of 8 robots, pick a body part (legs, hips and torso, arms, feet, mass, motors), drag its sliders and watch the 3D robot change shape, then watch one policy track a dance, a walk or a gesture on that body, simulated live in the browser tab (MuJoCo physics and the policy run on the viewer's computer) or as recorded simulation. Two looks: studio and arcade.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* layout: the 3D stage fills the screen; over it a top bar (robot, starting points), a rail of body parts on the left,
+     the selected part's sliders on the right, motions and transport in a dock at the bottom. Two looks, data-skin on
+     the root: "studio" (light, quiet) and "arcade" (a game's character-creation screen). */
+  --bg: #eef1f4;
+  --panel: #ffffff;
+  --panel-soft: rgba(255, 255, 255, .88);
+  --ink: #17212b;
+  --muted: #5d6b79;
+  --line: #d5dbe2;
+  --accent: #0b6e8f;
+  --accent-ink: #ffffff;
+  --cta: #d9661c;
+  --cta-ink: #ffffff;
+  --hl: #ff8a3d;
+  --stage: #f3f5f8;
+  --floor: #fdffff;
+  --grid: none;
+  --good: #1f8a4c;
+  --bad: #c0392b;
+  --warn: #a8640a;
+  --warn-bg: #fbf1dc;
+  --radius: 10px;
+  --shadow: 0 8px 24px rgba(20, 30, 45, .10);
+  --font-display: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12171c; --panel: #1a2128; --panel-soft: rgba(26, 33, 40, .88); --ink: #e6ebf0; --muted: #94a2b0; --line: #2c3742; --accent: #4fb6d6;
+    --accent-ink: #06222c; --cta: #f08a3c; --cta-ink: #231103; --hl: #ff9a4d; --stage: #222b34; --floor: #2a343e; --grid: #3c4855; --good: #4ec483; --bad: #f0796b;
+    --warn: #e3ad55; --warn-bg: #33291a; --shadow: 0 8px 24px rgba(0, 0, 0, .35); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12171c; --panel: #1a2128; --panel-soft: rgba(26, 33, 40, .88); --ink: #e6ebf0; --muted: #94a2b0; --line: #2c3742; --accent: #4fb6d6;
+  --accent-ink: #06222c; --cta: #f08a3c; --cta-ink: #231103; --hl: #ff9a4d; --stage: #222b34; --floor: #2a343e; --grid: #3c4855; --good: #4ec483; --bad: #f0796b;
+  --warn: #e3ad55; --warn-bg: #33291a; --shadow: 0 8px 24px rgba(0, 0, 0, .35); color-scheme: dark;
+}
+/* arcade: one visual world, dark in both themes */
+:root[data-skin="arcade"] {
+  --bg: #06080c; --panel: #0d131b; --panel-soft: rgba(10, 15, 22, .80); --ink: #eaf2f8; --muted: #8497a8; --line: #2a3644; --accent: #ffb300;
+  --accent-ink: #1a1200; --cta: #ffb300; --cta-ink: #1a1200; --hl: #ffb300; --stage: #040404; --floor: #8d867b; --grid: #2b3b4c; --lane: #efe2c6; --roof: #d9a94a; --good: #5fe08f; --bad: #ff6b5e;
+  --warn: #ffc65c; --warn-bg: #2a2110; --radius: 0px; --shadow: 0 0 0 1px rgba(255, 179, 0, .10), 0 12px 30px rgba(0, 0, 0, .55);
+  --font-display: "Chakra Petch", "Arial Narrow", sans-serif; --font-body: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 14px/1.45 var(--font-body); }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+.app { position: relative; height: 100%; overflow: hidden; }
+.stagewrap { position: absolute; inset: 0; background: var(--stage); }
+#stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+.vignette { position: absolute; inset: 0; pointer-events: none; display: none; }
+.ui { position: absolute; z-index: 3; }
+.card { background: var(--panel-soft); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.eyebrow { font: 600 11px/1 var(--font-body); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+
+/* top bar */
+.top { left: 16px; right: 16px; top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+h1 { font: 600 21px/1 var(--font-display); letter-spacing: .01em; margin: 0 6px 0 0; white-space: nowrap; }
+.top .grow { flex: 1; }
+.btn { border: 1px solid var(--line); background: var(--panel); border-radius: calc(var(--radius) * .7); padding: 6px 12px; cursor: pointer; white-space: nowrap; }
+.btn:hover { border-color: var(--accent); }
+.btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.btn.small { padding: 4px 9px; font-size: 12px; }
+.btn.robot { font-weight: 600; padding-right: 10px; }
+.btn.robot b { font: 500 13px var(--font-mono); text-transform: uppercase; margin-left: 6px; }
+.presets { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+/* the cookbook: ready-made bodies to start from, one colour each so that the row is seen first */
+.presets .eyebrow { color: var(--ink); display: inline-flex; align-items: center; gap: 6px; }
+.presets .eyebrow .short, #aboutBtn .short { display: none; }
+.presets .eyebrow::after { content: "\2192"; font-size: 16px; line-height: 1; letter-spacing: 0; animation: nudge 1.5s ease-in-out infinite; }
+@keyframes nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(4px); } }
+.btn.recipe { border: 0; padding: 6px 12px; font-size: 12.5px; font-weight: 700; color: #1b1f24; box-shadow: 0 1px 0 rgba(0, 0, 0, .18); transition: transform .12s ease; }
+.btn.recipe:hover { transform: translateY(-2px) rotate(-2deg); }
+.btn.recipe:nth-of-type(even):hover { transform: translateY(-2px) rotate(2deg); }
+.btn.recipe.r0 { background: #cfd9e6; }
+.btn.recipe.r1 { background: #ffae8a; }
+.btn.recipe.r2 { background: #7fe3c2; }
+.btn.recipe.r3 { background: #c4b0ff; }
+.btn.recipe.r5 { background: #9fdc7a; }
+.btn.recipe.r4 { background: linear-gradient(100deg, #ff9d9d, #ffd874 28%, #9be59b 52%, #8fd0ff 76%, #cfa9ff); }
+[data-skin="arcade"] .btn.recipe { color: #0b0f14; }
+[data-skin="arcade"] .btn.recipe.r0 { background: #a9bccf; }
+[data-skin="arcade"] .btn.recipe.r1 { background: #ff7a4d; }
+[data-skin="arcade"] .btn.recipe.r2 { background: #1fd6a6; }
+[data-skin="arcade"] .btn.recipe.r3 { background: #a98bff; }
+[data-skin="arcade"] .btn.recipe.r4 { background: linear-gradient(100deg, #ff5f6d, #ffc42e 28%, #4be07a 52%, #3fb6ff 76%, #b57bff); }
+.pop { left: 16px; top: 54px; padding: 12px; width: min(420px, calc(100% - 32px)); z-index: 5; }
+.bases { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.chip { border: 1px solid var(--line); background: var(--panel); border-radius: calc(var(--radius) * .6); padding: 8px 4px; cursor: pointer; font: 500 12px/1.2 var(--font-mono); text-transform: uppercase; overflow-wrap: anywhere; }
+.chip:hover { border-color: var(--accent); }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+/* rail of body parts */
+.rail { left: 16px; top: 70px; width: 150px; display: flex; flex-direction: column; gap: 6px; }
+.part { display: flex; align-items: center; gap: 10px; text-align: left; border: 1px solid var(--line); background: var(--panel-soft); border-radius: var(--radius); padding: 8px 10px; cursor: pointer; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.part svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.part span { display: block; font-weight: 600; line-height: 1.15; }
+.part small { display: block; color: var(--muted); font-size: 11.5px; }
+.part:hover { border-color: var(--accent); }
+.part[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--panel); }
+.part[aria-pressed="true"] small { color: inherit; opacity: .7; }
+.part.moved small { color: var(--cta); opacity: 1; font-weight: 600; }
+[data-skin="arcade"] .part[aria-pressed="true"].moved small { color: inherit; }
+
+/* status */
+/* labels in the lower left corner of the stage: what is shown, what kind of picture it is; a thin bar gives the kind */
+.status { left: 16px; right: 352px; bottom: 138px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; pointer-events: none; }
+.srow { display: flex; flex-wrap: wrap; gap: 4px; }
+.pill { background: rgba(14, 16, 20, .74); color: #f2f4f6; border-left: 2px solid #cfd5dc; border-radius: 2px; padding: 4px 9px 4px 8px; font: 600 10.5px/1.25 var(--font-body); letter-spacing: .09em; text-transform: uppercase; }
+.pill.good { border-left-color: #5fe08f; }
+.pill.bad { border-left-color: #ff5a4d; color: #ffd9d5; }
+.pill.warn { border-left-color: #ffb300; }
+.pill.sim { border-left-color: #ffb300; }
+.pill.rec { border-left-color: #6cc4ff; }
+.pill.pre { border-left-color: #cfd5dc; }
+#liveHud { font-weight: 500; letter-spacing: .04em; text-transform: none; }
+
+/* the selected part's sliders */
+.side { right: 16px; top: 70px; width: 320px; max-height: calc(100% - 70px - 170px); display: flex; flex-direction: column; overflow: hidden; }
+.side .scroll { overflow: auto; min-height: 0; flex: 1 1 auto; }
+.side .sidefoot, .side .tiles { flex: none; }
+.partcard header { padding: 14px 14px 2px; }
+.partcard h2 { margin: 6px 0 4px; font: 600 20px/1.1 var(--font-display); }
+.partcard p.hint { margin: 0; color: var(--muted); font-size: 12.5px; }
+.row { padding: 10px 14px 4px; }
+.row .top2 { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.row label { min-width: 0; font-weight: 500; }
+.row .val { font: 12px var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.row .val i { font-style: normal; color: var(--muted); margin-left: 6px; }
+.row.changed .val i { color: var(--cta); font-weight: 600; }
+.track { position: relative; height: 26px; --fill: 0%; }
+.track::before { content: ""; position: absolute; left: 8px; right: 8px; top: 10px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--accent) var(--fill), var(--line) var(--fill)); }
+.track input { position: absolute; inset: 0; width: 100%; height: 26px; margin: 0; background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer; }
+.track input::-webkit-slider-runnable-track { height: 26px; background: transparent; }
+.track input::-moz-range-track { height: 26px; background: transparent; }
+.track input::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: 5px; border-radius: 50%; background: var(--panel); border: 2px solid var(--accent); box-shadow: 0 1px 4px rgba(0, 0, 0, .25); }
+.track input::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--panel); border: 2px solid var(--accent); box-shadow: 0 1px 4px rgba(0, 0, 0, .25); }
+.track .tick { position: absolute; top: 5px; width: 2px; height: 16px; background: var(--ink); opacity: .55; transform: translateX(-1px); pointer-events: none; }
+.sidefoot { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 14px; border-top: 1px solid var(--line); }
+.key { padding: 2px 14px 0; color: var(--muted); font-size: 11.5px; }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--line); }
+.tile { padding: 8px 6px 9px 14px; min-width: 0; }
+.tile + .tile { border-left: 1px solid var(--line); padding-left: 8px; }
+.tile b { display: block; font: 500 13px/1.2 var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tile span { color: var(--muted); font-size: 10.5px; line-height: 1.15; display: block; }
+
+/* dock: motions, then transport */
+.dock { left: 16px; right: 16px; bottom: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.motionrow { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.cats { display: flex; gap: 4px; flex: none; }
+.cat { border: 0; background: transparent; padding: 5px 9px; border-radius: calc(var(--radius) * .6); cursor: pointer; font-weight: 600; color: var(--muted); }
+.cat:hover { color: var(--ink); }
+.cat[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
+.motions { display: flex; gap: 6px; overflow-x: auto; min-width: 0; flex: 1; padding: 2px; scrollbar-width: thin; }
+.motion { flex: none; display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 5px 12px; cursor: pointer; white-space: nowrap; }
+.motion:hover { border-color: var(--accent); }
+.motion[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.dots { display: flex; gap: 3px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--good); }
+.dot.fail { background: var(--bad); border-radius: 2px; }
+.motion[aria-pressed="true"] .dot { box-shadow: 0 0 0 1.5px var(--accent-ink); }
+.tagline { font-size: 11px; opacity: .7; }
+.bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.btn.go { background: var(--cta); border-color: var(--cta); color: var(--cta-ink); font-weight: 700; padding: 9px 18px; font-size: 15px; }
+#scrub { flex: 1; min-width: 120px; accent-color: var(--accent); }
+.time { font: 12px var(--font-mono); font-variant-numeric: tabular-nums; color: var(--muted); min-width: 92px; text-align: right; }
+
+.notice { left: 182px; bottom: 176px; background: var(--warn-bg); border: 1px solid var(--warn); border-radius: var(--radius); padding: 10px 12px; max-width: 62ch; }
+.notice p { margin: 0 0 8px; }
+.livenote { left: 182px; top: 104px; padding: 6px 10px; font-size: 13px; }
+.trace { position: absolute; z-index: 3; left: 182px; right: 352px; bottom: 176px; width: calc(100% - 534px); height: 92px; background: var(--panel-soft); border: 1px solid var(--line); border-radius: var(--radius); pointer-events: none; }
+#err { position: absolute; z-index: 7; left: 182px; top: 110px; max-width: 60ch; color: var(--bad); background: var(--panel); border: 1px solid var(--bad); border-radius: var(--radius); padding: 12px; }
+dialog { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--ink); max-width: min(760px, 92vw); max-height: 84vh; padding: 0; box-shadow: var(--shadow); }
+dialog::backdrop { background: rgba(0, 0, 0, .45); }
+dialog .head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--panel); }
+dialog h2 { margin: 0; font: 600 18px var(--font-display); }
+dialog .body { padding: 6px 18px 16px; color: var(--muted); font-size: 13px; }
+dialog .body a { color: var(--accent); }
+dialog .body p { margin: 10px 0; max-width: 72ch; }
+dialog .body b { color: var(--ink); }
+
+/* ---------------- arcade look ---------------- */
+[data-skin="arcade"] .vignette { display: block; background: radial-gradient(60% 70% at 50% 46%, transparent 40%, rgba(0, 0, 0, .55) 100%), linear-gradient(to bottom, rgba(255, 179, 0, .05), transparent 30%); }
+[data-skin="arcade"] h1 { font: 700 26px/1 var(--font-display); letter-spacing: .14em; text-transform: uppercase; }
+[data-skin="arcade"] h1::first-letter { color: var(--accent); }
+[data-skin="arcade"] .card, [data-skin="arcade"] .part { -webkit-clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px)); clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px)); }
+[data-skin="arcade"] .card { border-color: rgba(255, 179, 0, .35); background: linear-gradient(160deg, rgba(20, 28, 38, .88), rgba(8, 12, 18, .84)); }
+[data-skin="arcade"] .eyebrow, [data-skin="arcade"] .cat, [data-skin="arcade"] .btn, [data-skin="arcade"] .part span, [data-skin="arcade"] .pill { text-transform: uppercase; letter-spacing: .07em; }
+[data-skin="arcade"] .btn, [data-skin="arcade"] .chip, [data-skin="arcade"] .motion { background: rgba(255, 255, 255, .04); }
+[data-skin="arcade"] .btn[aria-pressed="true"], [data-skin="arcade"] .chip[aria-pressed="true"], [data-skin="arcade"] .motion[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+[data-skin="arcade"] .motion { border-radius: 0; transform: skewX(-10deg); padding: 6px 14px; }
+[data-skin="arcade"] .motion > * { transform: skewX(10deg); }
+[data-skin="arcade"] .rail { width: 176px; gap: 8px; }
+
+[data-skin="arcade"] .part { padding: 11px 12px; border-color: var(--line); background: linear-gradient(90deg, rgba(20, 28, 38, .9), rgba(10, 15, 22, .55)); border-left: 3px solid var(--line); }
+[data-skin="arcade"] .part span { font-size: 15px; font-weight: 700; }
+[data-skin="arcade"] .part[aria-pressed="true"] { background: linear-gradient(90deg, rgba(255, 179, 0, .95), rgba(255, 179, 0, .70)); color: var(--accent-ink); border-color: var(--accent); }
+[data-skin="arcade"] .partcard h2 { font: 700 26px/1 var(--font-display); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+[data-skin="arcade"] .track::before { height: 10px; top: 8px; border-radius: 0; background: linear-gradient(90deg, var(--accent) var(--fill), #2a3644 var(--fill)); -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 7px, transparent 7px 9px); mask-image: repeating-linear-gradient(90deg, #000 0 7px, transparent 7px 9px); }
+[data-skin="arcade"] .track input::-webkit-slider-thumb { width: 10px; height: 22px; margin-top: 2px; border-radius: 0; background: #fff; border: 0; box-shadow: 0 0 10px rgba(255, 179, 0, .9); }
+[data-skin="arcade"] .track input::-moz-range-thumb { width: 10px; height: 22px; border-radius: 0; background: #fff; border: 0; box-shadow: 0 0 10px rgba(255, 179, 0, .9); }
+[data-skin="arcade"] .track .tick { background: #7fd6ff; opacity: .95; top: 3px; height: 20px; }
+[data-skin="arcade"] .tile b { font-size: 15px; color: var(--accent); }
+[data-skin="arcade"] .btn.go { background: var(--cta); color: var(--cta-ink); font-size: 18px; letter-spacing: .14em; padding: 11px 26px; -webkit-clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%); clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%); box-shadow: none; }
+[data-skin="arcade"] .cat[aria-pressed="true"] { background: transparent; color: var(--accent); box-shadow: inset 0 -2px 0 var(--accent); }
+[data-skin="arcade"] dialog, [data-skin="arcade"] dialog .head { background: #0d131b; }
+
+/* loading screen of the live simulation: shown over the stage while the simulator and the policy arrive. It takes
+   the page's own colours (the tokens of the current look), so it reads as part of the page: a veil in the stage's
+   colour, one card, one progress bar. (2026-12-09: replaces the dark screen with spinning rings and a grid floor.) */
+.boot { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; color: var(--ink);
+  background: color-mix(in srgb, var(--stage) 82%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); opacity: 1; transition: opacity .5s ease, visibility .5s; }
+.boot[hidden] { display: none; }
+.boot.out { opacity: 0; visibility: hidden; pointer-events: none; }
+.boot .core { width: min(440px, 88vw); padding: 22px 24px 18px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line);
+  box-shadow: 0 18px 50px -24px color-mix(in srgb, var(--ink) 45%, transparent); display: flex; flex-direction: column; gap: 10px; }
+.boot h2 { margin: 0; font: 600 18px/1.25 var(--font-display); letter-spacing: 0; color: var(--ink); }
+.boot .sub { margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.boot .bar { position: relative; height: 6px; margin-top: 6px; border-radius: 3px; background: color-mix(in srgb, var(--accent) 16%, transparent); overflow: hidden; }
+.boot .bar b { display: block; height: 100%; width: 0; border-radius: 3px; background: var(--accent); transition: width .25s linear; }
+.boot .pct { display: flex; justify-content: space-between; font: 500 12px/1 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--muted); }
+.boot .pct strong { font-weight: 600; color: var(--ink); }
+.boot ol { list-style: none; margin: 6px 0 0; padding: 0; font-size: 12.5px; line-height: 1.3; }
+.boot li { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); color: color-mix(in srgb, var(--muted) 70%, transparent); transition: color .3s; }
+.boot li i { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid currentColor; flex: none; }
+.boot li span { flex: 1; } .boot li em { font-style: normal; font-family: var(--font-mono); font-size: 11.5px; }
+.boot li.on { color: var(--ink); } .boot li.on i { background: var(--accent); border-color: var(--accent); animation: bootblink 1s ease-in-out infinite; }
+.boot li.ok { color: var(--muted); } .boot li.ok i { background: var(--good); border-color: var(--good); }
+.boot.ready .bar b { background: var(--good); }
+@keyframes bootblink { 50% { opacity: .35; } }
+@keyframes ctapulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--cta) 55%, transparent); } 60% { box-shadow: 0 0 0 9px transparent; } }
+.btn.cta { animation: ctapulse 1.8s ease-out infinite; }
+[data-skin="arcade"] .btn.cta { animation: none; }
+@media (prefers-reduced-motion: reduce) { .boot li.on i, .btn.cta, .presets .eyebrow::after { animation: none; } }
+
+/* narrow screens: the stage on top, the controls below it, one column */
+@media (max-width: 1420px) { .presets .eyebrow .long, #aboutBtn .long { display: none; } .presets .eyebrow .short, #aboutBtn .short { display: inline; } .top h1 { font-size: 18px; }
+  [data-skin="arcade"] .top h1 { font-size: 16px; letter-spacing: .1em; } [data-skin="arcade"] .top .btn { letter-spacing: .05em; padding-left: 9px; padding-right: 9px; } }
+@media (max-width: 900px) {
+  .bar { flex-wrap: wrap; }
+  html, body { height: auto; }
+  .app { height: auto; overflow: visible; display: flex; flex-direction: column; gap: 10px; padding: 10px 16px 16px; }
+  .ui { position: static; }
+  .top { order: 1; }
+  .stagewrap { order: 2; position: relative; inset: auto; height: 58vh; min-height: 320px; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .status { order: 3; position: static; }
+  .rail, [data-skin="arcade"] .rail { order: 4; width: auto; flex-direction: row; overflow-x: auto; }
+  .part { flex: none; }
+  .side { order: 5; width: auto; max-height: none; }
+  .dock { order: 6; }
+  .pop { position: absolute; top: 96px; }
+  .notice, .livenote, #err { position: static; order: 3; }
+  .trace { left: 8px; right: 8px; bottom: 8px; width: calc(100% - 16px); }
+  .motionrow { flex-wrap: wrap; }
+  .cats { flex: 1 1 100%; min-width: 0; flex-wrap: wrap; }  /* five kinds are wider than a 390 px phone (project-page, 2026-12-09) */
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <section class="stagewrap" aria-label="3D view">
+    <canvas id="stage"></canvas>
+    <div class="vignette"></div>
+    <canvas class="trace" id="trace" hidden aria-label="Tracking error over the motion"></canvas>
+    <div class="boot" id="boot" hidden role="status" aria-live="polite">
+      <div class="core">
+        <h2 id="bootTitle">Loading the simulator</h2>
+        <p class="sub">Physics and the policy run on your own machine. Nothing is computed on a server.</p>
+        <ol id="bootSteps">
+          <li data-step="sim"><i></i><span>Physics engine: MuJoCo, WebAssembly</span><em></em></li>
+          <li data-step="rt"><i></i><span>Neural network runtime</span><em></em></li>
+          <li data-step="pol"><i></i><span>Policy: one network for every robot</span><em></em></li>
+          <li data-step="compile"><i></i><span>Starting the engine and the policy</span><em></em></li>
+          <li data-step="robot"><i></i><span>Robot and its reference motions</span><em></em></li>
+        </ol>
+        <div class="bar" aria-hidden="true"><b id="bootProg"></b></div>
+        <div class="pct"><span><strong id="bootPct">0</strong> %</span><span id="bootMb">0 MB</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ui top">
+    <h1>Build your own robot</h1>
+    <button class="btn robot" id="baseBtn" type="button" aria-haspopup="true" aria-expanded="false">Robot<b id="baseName"></b> &#9662;</button>
+    <div class="presets" id="presets" aria-label="Starting points">
+      <span class="eyebrow"><span class="long">Start from a recipe</span><span class="short">Recipes</span></span>
+      <button class="btn recipe r0" id="resetBtn" type="button" title="The robot as its maker built it">Original robot</button>
+      <button class="btn recipe r1" type="button" data-preset="wide" title="Hips at the widest, long arms, shorter legs">Wide hips</button>
+      <button class="btn recipe r2" type="button" data-preset="long" title="Legs near the longest, thin">Long legs</button>
+      <button class="btn recipe r3" type="button" data-preset="stocky" title="Short legs and arms, wide hips, shoulders and feet, thick thighs">Stocky</button>
+      <button class="btn recipe r5" type="button" data-preset="hulk" title="Widest shoulders, long torso, every limb at its thickest. With Thick = heavy on, the thick limbs are heavy too">Hulk</button>
+      <button class="btn recipe r4" id="randomBtn" type="button" title="A random body drawn the way the training bodies were drawn: all 30 numbers together, with the laws (mass with leg length, torque with weight) and the correlations measured on the 15 training robots">Random</button>
+    </div>
+    <span class="grow"></span>
+    <button class="btn small" id="skinBtn" type="button" title="Switch between the two looks of this page">Look: studio</button>
+    <button class="btn small" id="aboutBtn" type="button" title="What is real here"><span class="long">What is real here</span><span class="short">About</span></button>
+  </div>
+  <div class="ui pop card" id="basePop" hidden>
+    <div class="eyebrow">8 robots the policy was trained on</div>
+    <div class="bases" id="bases"></div>
+  </div>
+
+  <nav class="ui rail" id="parts" aria-label="Body parts"></nav>
+  <div class="ui status" id="status"></div>
+  <div class="ui livenote card" id="liveNote" hidden></div>
+  <div id="err" hidden></div>
+
+  <aside class="ui side card" aria-label="Sliders of the selected part">
+    <div class="scroll">
+      <div id="groups"></div>
+      <p class="key">The tick on a track marks the original robot. The ends of a track are the range the training bodies were drawn from.</p>
+    </div>
+    <div class="sidefoot">
+      <button class="btn small" id="resetPart" type="button">Reset this part</button>
+    </div>
+    <div class="tiles" id="tiles"></div>
+  </aside>
+
+  <div class="ui notice" id="notice" hidden>
+    <p id="noticeText"></p>
+    <button class="btn small" id="noticeReset" type="button">Reset to the original robot and track</button>
+  </div>
+
+  <div class="ui dock card">
+    <div class="motionrow">
+      <div class="cats" id="cats" aria-label="Kinds of motion"></div>
+      <div class="motions" id="motions"></div>
+    </div>
+    <div class="bar">
+      <button class="btn go cta" id="liveBtn" type="button" hidden>Launch live simulation</button>
+      <button class="btn" id="trackBtn" type="button">Play the recording</button>
+      <button class="btn" id="playBtn" type="button">Pause</button>
+      <input type="range" id="scrub" min="0" max="100" value="0" aria-label="Position in the motion">
+      <span class="time" id="time">0.00 / 0.00 s</span>
+      <button class="btn small" id="speedBtn" type="button">1x</button>
+      <button class="btn small" id="massBtn" type="button" aria-pressed="false">Show mass</button>
+      <button class="btn small" id="heavyBtn" type="button" aria-pressed="false" title="Off: a thicker limb is drawn thicker and has thicker collision shapes, its mass stays (the rule the body generator uses). On: a limb w times as thick is up to w squared times as heavy, and the hip and knee torque limits rise with the body weight as in the generator. On, same motors: as heavy, but those torque limits stay, so the body is heavier for its strength. All numbers stay inside the range the training bodies were drawn from: a mass that would leave it is held at its edge.">Thick = heavy: off</button>
+      <button class="btn small" id="avoidBtn" type="button" aria-pressed="true" title="On a changed body the reference motion is refitted in this tab. On: the arms are kept 3 cm clear of the legs, hips and torso (arms that are longer than the original robot's would otherwise be asked to go through them). Off: no such margin.">Arms clear: on</button>
+      <button class="btn small" id="smoothBtn" type="button" aria-pressed="true" title="Draw the pose between two simulation steps (the simulation runs 50 times a second, a screen refreshes 60 or 120 times). Off: every step drawn as it comes.">Smooth: on</button>
+      <button class="btn small" id="monBtn" type="button" aria-pressed="false" title="In live simulation: the reference motion as a translucent blue robot, and the tracking error over time">Monitor</button>
+    </div>
+  </div>
+
+  <dialog id="about" aria-labelledby="aboutTitle">
+    <div class="head"><h2 id="aboutTitle">What is real here</h2><button class="btn small" id="aboutClose" type="button">Close</button></div>
+    <div class="body">
+      <p>One policy, 8 of the 15 humanoid robots it was trained on. Change a robot's proportions, mass and motors, each slider inside the range the training bodies were drawn from, then watch the policy track a motion in simulation.</p>
+      <p><b>Live or recorded.</b> "Launch live simulation" runs MuJoCo physics and the policy (40,000 training updates) in your browser, 50 control steps per second. Nothing is computed on a server. "Play the recording" plays back a simulation recorded on a GPU. Every motion plays to its end, failures included. The motions were picked after looking at results.</p>
+      <p><b>The mark next to a motion.</b> Pass or fail when we simulated the policy on the original robot, under the pass rule of SuperMimic: the pelvis stays within 25 cm of the reference height and the body's tilt stays close to the reference's. A round mark is a pass, a square mark a fail.</p>
+      <p><b>What the sliders do.</b> On the original proportions, mass and motor sliders change the simulated body under the running policy. Geometry sliders rebuild the body by the body generator's stretching rule and restart the motion. Each time, the policy is told the new body through the description table it read in training, recomputed in your browser. Each value is the original robot's own value times the slider's ratio. Feet, hands and the joint layout stay the robot's own.</p>
+      <p><b>Sliders that move together.</b> The generator ties some quantities by fitted laws, and the page follows them. Leg length also moves torso height, upper-arm length, foot length, total mass and the hip and knee torque limits.</p>
+      <p><b>The reference for changed proportions.</b> The reference motion is retargeted in your browser from the original robot's reference, by inverse kinematics on the new body, with foot positions scaled by the leg-length ratio. It is not the retargeting the training bodies got, which starts from the human motion and runs on a GPU. Pass or fail on a changed body is measured against this reference.</p>
+      <p><b>The monitor.</b> "Monitor" draws the reference as a translucent blue robot and plots the tracking errors.</p>
+      <p id="rangeNote"></p>
+      <p>Reference motions come from the BONES-SEED dataset. <a href="https://bones.studio/" target="_blank" rel="noopener">Motion Data by Bones Studio</a>. Physics by <a href="https://mujoco.org/" target="_blank" rel="noopener">MuJoCo</a>.</p>
+    </div>
+  </dialog>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="core.js"></script>
+<script src="skin.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

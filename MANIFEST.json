@@ -1,0 +1,379 @@
+{
+ "files": {
+  ".nojekyll": {
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "build-your-own-robot/app.js": {
+   "bytes": 95758,
+   "sha256": "cd6cc340738fdeb11d96fa566e4327d9f72bc9e8d6e860d27cc8a883c452248c"
+  },
+  "build-your-own-robot/base_a3.json": {
+   "bytes": 1448921,
+   "sha256": "e975678c2dde917a237c07a770c963303a813a218039eb5f78da72ed0fbebed2"
+  },
+  "build-your-own-robot/base_e1.json": {
+   "bytes": 5479837,
+   "sha256": "53dbf5c1016159d3da6a30b269a4c662c3f6092c541e2a344b19fbfec948bea3"
+  },
+  "build-your-own-robot/base_elf3.json": {
+   "bytes": 3058063,
+   "sha256": "38d5ff0f953409efa15781a52e70d12f8c8ce9998e15bda924babe7153fc5d2d"
+  },
+  "build-your-own-robot/base_g1.json": {
+   "bytes": 2096628,
+   "sha256": "2377494cd2119f1fb7cd4acc2e95540baa344f4678fe0eb4aa5b632280d3ec4b"
+  },
+  "build-your-own-robot/base_h1_2.json": {
+   "bytes": 2380453,
+   "sha256": "31f75e973abdbca12bbb17454eca58e3a6dccc7e0688d3521eefda6bf80c190f"
+  },
+  "build-your-own-robot/base_h2.json": {
+   "bytes": 1753796,
+   "sha256": "deb46a2a2ef1dd0677f8b09e6b350fb3c40b40f610020bffbec3c4ecf31a8b1e"
+  },
+  "build-your-own-robot/base_h2x.json": {
+   "bytes": 1751859,
+   "sha256": "cb24394e8d38aaf02dd7e51fa6fa6b048f668206451d92130fca9d711b2fe949"
+  },
+  "build-your-own-robot/base_luna.json": {
+   "bytes": 3309109,
+   "sha256": "61bf7da40a82c230b8c95e35d1fb39ccdefe48de62d3e6762f8b47d211d00ca4"
+  },
+  "build-your-own-robot/base_n1.json": {
+   "bytes": 3663896,
+   "sha256": "99bc5fdcdd14b2a3fb7141bdc06f9436423cf7bb7c91417c4c23d3a9b47e1354"
+  },
+  "build-your-own-robot/base_oli.json": {
+   "bytes": 2916234,
+   "sha256": "ff969c9516f93f8ff5d84780745fe8a9018e5c07ceeb07fb20f3ff5b0cdd7bf1"
+  },
+  "build-your-own-robot/base_pm01.json": {
+   "bytes": 2703032,
+   "sha256": "cb2eadcb24fc445a19bf8ffe3613d8f7ef4aeacc4cd8edc304dc9b7da794ec34"
+  },
+  "build-your-own-robot/base_rp1.json": {
+   "bytes": 5437876,
+   "sha256": "67a89ab76bb41e87b138725bcec436e35f1edf7058eebec1a3e9a96a5890a4aa"
+  },
+  "build-your-own-robot/base_t1_29v2.json": {
+   "bytes": 1659197,
+   "sha256": "65daf24d499fdeea2df460e7a93584ed0d2a494ace8abe80f91370fe028d3635"
+  },
+  "build-your-own-robot/base_x2v2.json": {
+   "bytes": 4618234,
+   "sha256": "2871f7bd7955a84bd2d12f6f47bfe44046f235343746111c57beaddfb07804c1"
+  },
+  "build-your-own-robot/base_z1.json": {
+   "bytes": 5721316,
+   "sha256": "8c50029980af7248a8da06be5207c316f9d5da322ba37adcc941028047e7d66d"
+  },
+  "build-your-own-robot/body.js": {
+   "bytes": 19536,
+   "sha256": "6e6053cb84be1e8e7d0d67de9cd550e15232586edeef3268955e66ed99afb20e"
+  },
+  "build-your-own-robot/config.json": {
+   "bytes": 50050,
+   "sha256": "8e1d8257038d773c838ffb6980b64012605863a99205781c670e368b03996fe9"
+  },
+  "build-your-own-robot/core.js": {
+   "bytes": 8863,
+   "sha256": "da70a93aeb84391287234f9b8e5395e13ef9f2403ebf77f4b886db6479b8f493"
+  },
+  "build-your-own-robot/index.html": {
+   "bytes": 32831,
+   "sha256": "3a7af77945f2d920d259e293edd50c2231550c76b2561411b9d938691e6a0713"
+  },
+  "build-your-own-robot/live.js": {
+   "bytes": 29607,
+   "sha256": "ab1a737a10bd931c4f64e8d07ad9970f6e785ffeebba71db91e3ff00abd3235d"
+  },
+  "build-your-own-robot/live_a3.json": {
+   "bytes": 7595601,
+   "sha256": "386793a1a6efd52ea7db8fb2b5a58c91fb9a6275caf041d423b7adf4be6b8b7e"
+  },
+  "build-your-own-robot/live_e1.json": {
+   "bytes": 7267686,
+   "sha256": "5cf10da1b0fa00a90e6b7cf9c237c7c1e615886d7a05b3371c81418cb72f97ec"
+  },
+  "build-your-own-robot/live_elf3.json": {
+   "bytes": 9940622,
+   "sha256": "1213772136bf6175a75f431de7ece04f99bd24caea135f710fb4cad38648254e"
+  },
+  "build-your-own-robot/live_g1.json": {
+   "bytes": 10712617,
+   "sha256": "7d09629ca469f4584ac9c4a6242378974173755b02b0a0a79d3e0eabaa78f136"
+  },
+  "build-your-own-robot/live_h1_2.json": {
+   "bytes": 7340393,
+   "sha256": "f01abe8142d5b686332c44ad48c9dbc63b07f0ba302a94f496d4bdba9d5c069b"
+  },
+  "build-your-own-robot/live_h2.json": {
+   "bytes": 7465772,
+   "sha256": "387a674ba9191c46cc021dbab605d0b400b4c1dc567c6fe132ec20fa005e28e6"
+  },
+  "build-your-own-robot/live_h2x.json": {
+   "bytes": 8204755,
+   "sha256": "a9423e4756b76b67a8f525131cbe38d526bab9a78d3f7293d343422db5ceed76"
+  },
+  "build-your-own-robot/live_index.json": {
+   "bytes": 7979,
+   "sha256": "147c1ae974405b3624f70c1a13d1dc7d0edaa8130869d0de8d9a3ad9087fed01"
+  },
+  "build-your-own-robot/live_luna.json": {
+   "bytes": 8797449,
+   "sha256": "72be6ad7a9b3e7520fb50bfde4abc1e72b2c9b96e8cd4cb56eca8fbb51cb89a6"
+  },
+  "build-your-own-robot/live_n1.json": {
+   "bytes": 9846883,
+   "sha256": "98219f06c0a9f2f4afb02e65649d858edeaf339e7870e2c07aa2bcf61ae536c3"
+  },
+  "build-your-own-robot/live_oli.json": {
+   "bytes": 7501140,
+   "sha256": "8fd3c49f3251cfb873255d8b0bdf7791e2ba6ce9c8a8871b239cc507933400bb"
+  },
+  "build-your-own-robot/live_pm01.json": {
+   "bytes": 9875908,
+   "sha256": "6003d4014005991c4a07825321adbb7e65caa0ab55797601c08a0175a98b3849"
+  },
+  "build-your-own-robot/live_rp1.json": {
+   "bytes": 9814864,
+   "sha256": "b87921bb3a3050290fb42fcfc849cd51a88073bac8aa78135b3dacaa4f34a2a8"
+  },
+  "build-your-own-robot/live_t1_29v2.json": {
+   "bytes": 9817154,
+   "sha256": "c546d874a490306efc99ee52acb881461869874a58bb982dd844f80b72ef77de"
+  },
+  "build-your-own-robot/live_x2v2.json": {
+   "bytes": 10530508,
+   "sha256": "f4e62e3021dd68af778c225c9d3e6d197e84b856f02e594cf948546f05fd8c09"
+  },
+  "build-your-own-robot/live_z1.json": {
+   "bytes": 10667343,
+   "sha256": "b57cb6a542a0f5e2a98d99faf6345ed9af71ee167120584148838a43913f7864"
+  },
+  "build-your-own-robot/mujoco.js": {
+   "bytes": 170101,
+   "sha256": "34ac064deba9c3444404fe1d0515c5b03666a3465160faf4fe2169eb3caed4ce"
+  },
+  "build-your-own-robot/mujoco.wasm": {
+   "bytes": 5915142,
+   "sha256": "b4b59d8129e7435b1f756cbdd58b8b20bb52f79026efbb84866a18dc6483d42b"
+  },
+  "build-your-own-robot/ort-wasm-glue.js": {
+   "bytes": 24738,
+   "sha256": "30ed0b5cd1182ede931fea448afb567d4dc705ec957af09f108a2be5f770dac3"
+  },
+  "build-your-own-robot/ort-wasm.wasm": {
+   "bytes": 14848852,
+   "sha256": "4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d"
+  },
+  "build-your-own-robot/ort.wasm.min.js": {
+   "bytes": 53725,
+   "sha256": "c21d9c326d453a4a61398270c804d5979e118540597cb0c07f7b3d64e6098234"
+  },
+  "build-your-own-robot/policy_onnx_part0.json": {
+   "bytes": 16777357,
+   "sha256": "8d8b9c9ee8bd7a39e4875112dc0ad96e7937528ea21fefef9b4ea57ddfa68d0f"
+  },
+  "build-your-own-robot/policy_onnx_part1.json": {
+   "bytes": 16777357,
+   "sha256": "db2421784995e3d0a80ac116e4cf81a7cf2a30a3051c08a4479451347ce38910"
+  },
+  "build-your-own-robot/policy_onnx_part2.json": {
+   "bytes": 2542697,
+   "sha256": "7530d9b800353294479c3e40ce15da555f118fecd2a99203939618194017373e"
+  },
+  "build-your-own-robot/retarget.js": {
+   "bytes": 16685,
+   "sha256": "dae424d5dbdd9e8ac49377237d8f0354193b2a94c21ff80945d7f0c7a86a7f0d"
+  },
+  "build-your-own-robot/retarget2.js": {
+   "bytes": 41642,
+   "sha256": "e80f33739c087b0abf64d654c7e5e2710f1118fb0b0e24cda664979db62d2e09"
+  },
+  "build-your-own-robot/roll_a3.json": {
+   "bytes": 452764,
+   "sha256": "5b152cd440087cbd773318c43b21d612f4143705be27776d1e57bafd84e09c46"
+  },
+  "build-your-own-robot/roll_e1.json": {
+   "bytes": 394968,
+   "sha256": "48f49d95703b5d6fa38331b777db413215752c21c21d5e671e3137998f936aeb"
+  },
+  "build-your-own-robot/roll_elf3.json": {
+   "bytes": 475906,
+   "sha256": "2004f3e714d925bd05b2c270ceed6dc78a76c0696198f779e851a35723bfabba"
+  },
+  "build-your-own-robot/roll_g1.json": {
+   "bytes": 452764,
+   "sha256": "e6a9b0cfe0b01e868296fc52ad862c200beca07e57796330acf64cf2f620fa4b"
+  },
+  "build-your-own-robot/roll_h1_2.json": {
+   "bytes": 429658,
+   "sha256": "b3a2f469ab0f97ab295984197fad20782bc7aa51172a286aa814739c8e882c29"
+  },
+  "build-your-own-robot/roll_h2.json": {
+   "bytes": 452776,
+   "sha256": "55693005578e1bf7c7563a6a0ef320b175f4c19fec5ea25709ed470fdfb23e41"
+  },
+  "build-your-own-robot/roll_h2x.json": {
+   "bytes": 452765,
+   "sha256": "8fafa76973a631518c3055e463f227188916f794b48b3c1b80add86629f60b1f"
+  },
+  "build-your-own-robot/roll_luna.json": {
+   "bytes": 429658,
+   "sha256": "957111f348df520e9adae783ec134110738ac5cef32c922ec36d971ccd3f9720"
+  },
+  "build-your-own-robot/roll_n1.json": {
+   "bytes": 383388,
+   "sha256": "5f411196f7f3f99c05837455d4cf7461e6b3d84945fc8710a39280bf7ae95959"
+  },
+  "build-your-own-robot/roll_oli.json": {
+   "bytes": 475905,
+   "sha256": "df11eb49d2d19d64301fe55ab24d3a247bf9eb597d23605d6adf3686167b5dac"
+  },
+  "build-your-own-robot/roll_pm01.json": {
+   "bytes": 383390,
+   "sha256": "29e0640ef416f04476d017f2ce20a6a07b0cf19e3f816d3a2cbfd8cad5e5bab2"
+  },
+  "build-your-own-robot/roll_rp1.json": {
+   "bytes": 394969,
+   "sha256": "9bd333d2920e7d7480de127f3403c61f1f3b745ab2cc2835d8b695a4c369387e"
+  },
+  "build-your-own-robot/roll_t1_29v2.json": {
+   "bytes": 452769,
+   "sha256": "98132a18330326e33cf4cc7358c19ff0e0ebfd9990379e8fe30da7d620714ffb"
+  },
+  "build-your-own-robot/roll_x2v2.json": {
+   "bytes": 475906,
+   "sha256": "39015c19af34ee7dbf8b7e2be285b102579b737a8cc4fb6243b667b52284c9fa"
+  },
+  "build-your-own-robot/roll_z1.json": {
+   "bytes": 383388,
+   "sha256": "748b9090c41921cd647255979258c4b75b2ec87f5951723055e87bf00f07c5cd"
+  },
+  "build-your-own-robot/skin.js": {
+   "bytes": 7301,
+   "sha256": "762861fb039ac100e035de950ab185488a07f4408380994f7f7c0cd97117df06"
+  },
+  "index.html": {
+   "bytes": 46797,
+   "sha256": "cbdeb007907611166b4fee7b2c117ec6db361467afa7b86d41c7f6935622c45d"
+  },
+  "static/fonts/InterVariable.woff2": {
+   "bytes": 352240,
+   "sha256": "693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3"
+  },
+  "static/images/iface3_policy_elbow_top_v1.jpg": {
+   "bytes": 64980,
+   "sha256": "99c32c7a78d7cb0272d8dac206444a7f4f39276dd1bbb167d61f80d5786c1286"
+  },
+  "static/images/iface_v1/explode_g1.webp": {
+   "bytes": 521642,
+   "sha256": "89ab3506cd836598e874a729a735f6e2c863f7c64858cec2ca1a8d6c7448b7bb"
+  },
+  "static/images/posters/dance15.jpg": {
+   "bytes": 38105,
+   "sha256": "9ac4b86b9f82b597ddb5f11139c205a5eac546ebf9b58230111373a467d32b0c"
+  },
+  "static/images/posters/lineup7_dance.jpg": {
+   "bytes": 40921,
+   "sha256": "9cc19dd27020ac3866d99ba2a9b2f62474c3b0c1b583c42db11250941afa623e"
+  },
+  "static/images/posters/one_to_crowd_white.jpg": {
+   "bytes": 37029,
+   "sha256": "decaee986811a6cc8b0b560cbf73bd42179bab4a0d578cd034514d970ab25a38"
+  },
+  "static/images/s16/lean_rule2_canon.jpg": {
+   "bytes": 51495,
+   "sha256": "35c3748bf81264514b9a03ae84e472a007e5c47ddb1d20adfbb3a78d779c530d"
+  },
+  "static/images/s16/lean_rule2_maker.jpg": {
+   "bytes": 50139,
+   "sha256": "5db6104ee0f627d0663b4353ff6c26d8bb9e116307ef3f0fef507e947e3fb79d"
+  },
+  "static/images/s18/origin_rule3_canon.jpg": {
+   "bytes": 72468,
+   "sha256": "fdc1d03d9254feb10e79b08e4bdb70462b230a23d43eee3ad480a82c4a771b42"
+  },
+  "static/images/s18/origin_rule3_maker.jpg": {
+   "bytes": 76320,
+   "sha256": "f01a0ffb64ec1aceefe4dfde8dd747af4dded00986f061fccd46881a6cffa47c"
+  },
+  "static/images/s30/elbow_after.jpg": {
+   "bytes": 72264,
+   "sha256": "cf75afe8b48a8d3ceefc381e024af565d914845f626fdb3a6fd01bacc6bb599a"
+  },
+  "static/images/s30/elbow_before.jpg": {
+   "bytes": 63281,
+   "sha256": "b490ab2fd206ccf7164c6ec9f2e6ce42951bd23c93471ab38a2c81bc3478a5f7"
+  },
+  "static/images/s31/crowd47_poster.jpg": {
+   "bytes": 39173,
+   "sha256": "c0d379823b5b00d37c0252077d6345bca7c77d8404065b392d2cea62477e5793"
+  },
+  "static/images/s34/byor_preview_v6_poster.jpg": {
+   "bytes": 116488,
+   "sha256": "9a5eecbf707eae7634d8cb70698d8d3c2be8369ce6e2c83f79042fe9cad43de7"
+  },
+  "static/videos/s01/one_to_crowd_white_web.mp4": {
+   "bytes": 1655383,
+   "sha256": "d921f9a9dbba31c17e82aee2707b43cce050db753d2aaa563112061d86e4cd58"
+  },
+  "static/videos/s06/lineup7_dance_web.mp4": {
+   "bytes": 3035943,
+   "sha256": "c0ba065136cd77a0c54450f6b73baf6b1ff20c6182f2a9a4cf0516deaab61ddd"
+  },
+  "static/videos/s29/morph_g1_hulk57_web.mp4": {
+   "bytes": 299771,
+   "sha256": "c35663f0d419e434e19c9bce0f11d2e4f9ce5ec9c93d36e3a458431ef09d7021"
+  },
+  "static/videos/s31/crowd47_macarena_web.mp4": {
+   "bytes": 1388893,
+   "sha256": "d372243950f37575d55aad47398602831c8b1ac710d965f584731d826be12161"
+  },
+  "static/videos/s33/h1_hip_order_web.mp4": {
+   "bytes": 329307,
+   "sha256": "6f7ac9cbe5828f1b336b05865aee09d8fd7a954cac50968ebc1bcea86642fc8e"
+  },
+  "static/videos/s34/byor_preview_v6_web.mp4": {
+   "bytes": 713919,
+   "sha256": "e3443ad9c3c1b6cfec4f62d6189f9600b9a473aa55e4d16bbef226cad1601d59"
+  },
+  "static/videos/s35/bodygen_recipes_row4_web.mp4": {
+   "bytes": 455819,
+   "sha256": "9462c7fe232c6c04bfb1e9549cb6243b3348958d62e91d1685733efc2cfe9226"
+  },
+  "static/videos/v11/dance4_seen15_web.mp4": {
+   "bytes": 4819330,
+   "sha256": "0785a4a62be10117a292aca785196b91a2e64472e5bc7b911a94080bf0a45bb0"
+  },
+  "static/videos/wall6b/dr02pro.mp4": {
+   "bytes": 698344,
+   "sha256": "d98199025ab54097f5cf7fc69110b58f1ecefa36192274821663ddb9802ed2a2"
+  },
+  "static/videos/wall6b/jaka_pi.mp4": {
+   "bytes": 789087,
+   "sha256": "63fdfc5a1e895a3720f6f31e4557b472a2139e66d1f556bdb8cfbd00846e2c54"
+  },
+  "static/videos/wall6b/k1.mp4": {
+   "bytes": 504743,
+   "sha256": "dfd0f0cf6874720ffb848d13181445bfb43d616bda9f42d1ef0d2ff16bda158d"
+  },
+  "static/videos/wall6b/lumos_lus2.mp4": {
+   "bytes": 729518,
+   "sha256": "e98500c4c24bb75318c8ead8d8a4f922aec9f568e5a051a018d1d77e28b3c1be"
+  },
+  "static/videos/wall6b/r1.mp4": {
+   "bytes": 683505,
+   "sha256": "9dce77c256461012eeb0748e486613d3057ea5701d0656d11fe26e341b69ab22"
+  },
+  "static/videos/wall6b/t2.mp4": {
+   "bytes": 590667,
+   "sha256": "d22e84df73e2794dd100daeeacdb863c343bd9399f33d8147c0f0ba3526fa1ab"
+  }
+ },
+ "launch_edits": "authors, credit line and paper line changed in index.html after staging",
+ "made_from_draft": "s35.html",
+ "total_bytes": 265625912
+}
