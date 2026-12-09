@@ -257,16 +257,12 @@
    "sha256": "762861fb039ac100e035de950ab185488a07f4408380994f7f7c0cd97117df06"
   },
   "index.html": {
-   "bytes": 48890,
-   "sha256": "ad17d64071ea8b7a2813f117ab878bcdacddf8a2b8385cdc11dd530fb971e781"
+   "bytes": 48557,
+   "sha256": "9ebbdd376f334920523fe33c1581cf417a2392d4024835aeb713a211ddefa244"
   },
   "static/fonts/InterVariable.woff2": {
    "bytes": 352240,
    "sha256": "693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3"
-  },
-  "static/images/iface3_policy_elbow_top_v1.jpg": {
-   "bytes": 64980,
-   "sha256": "99c32c7a78d7cb0272d8dac206444a7f4f39276dd1bbb167d61f80d5786c1286"
   },
   "static/images/iface_v1/explode_g1.webp": {
    "bytes": 521642,
@@ -279,10 +275,6 @@
   "static/images/posters/lineup7_dance.jpg": {
    "bytes": 40921,
    "sha256": "9cc19dd27020ac3866d99ba2a9b2f62474c3b0c1b583c42db11250941afa623e"
-  },
-  "static/images/posters/one_to_crowd_white.jpg": {
-   "bytes": 37029,
-   "sha256": "decaee986811a6cc8b0b560cbf73bd42179bab4a0d578cd034514d970ab25a38"
   },
   "static/images/s16/lean_rule2_canon.jpg": {
    "bytes": 51495,
@@ -300,29 +292,25 @@
    "bytes": 76320,
    "sha256": "f01a0ffb64ec1aceefe4dfde8dd747af4dded00986f061fccd46881a6cffa47c"
   },
-  "static/images/s30/elbow_after.jpg": {
-   "bytes": 72264,
-   "sha256": "cf75afe8b48a8d3ceefc381e024af565d914845f626fdb3a6fd01bacc6bb599a"
-  },
-  "static/images/s30/elbow_before.jpg": {
-   "bytes": 63281,
-   "sha256": "b490ab2fd206ccf7164c6ec9f2e6ce42951bd23c93471ab38a2c81bc3478a5f7"
-  },
-  "static/images/s31/crowd47_poster.jpg": {
-   "bytes": 39173,
-   "sha256": "c0d379823b5b00d37c0252077d6345bca7c77d8404065b392d2cea62477e5793"
-  },
   "static/images/s34/byor_preview_v6_poster.jpg": {
    "bytes": 116488,
    "sha256": "9a5eecbf707eae7634d8cb70698d8d3c2be8369ce6e2c83f79042fe9cad43de7"
   },
+  "static/images/s36/title_hulk_poster.jpg": {
+   "bytes": 62187,
+   "sha256": "04f009e54ebe7a104ba8908b9b284f186a1cad1f280fb6ed152ee30c5771e973"
+  },
+  "static/images/s36/title_hulk_poster0.jpg": {
+   "bytes": 32621,
+   "sha256": "4081866d85c90e8f9d211b7220ee626e1d1d55aa9fbdb46154d72b51f8da04da"
+  },
+  "static/images/w06/lean_card3.jpg": {
+   "bytes": 82958,
+   "sha256": "96c499c53b4827c8f73f309c0372f4b6c5caa922f5def28ea014b7a55c16306a"
+  },
   "static/paper/CanonMimic.pdf": {
    "bytes": 3540260,
    "sha256": "718ebb710587a898e9461e9aeaecac5f43d0704749d7c2b67ce8d0012bde7bf4"
-  },
-  "static/videos/s01/one_to_crowd_white_web.mp4": {
-   "bytes": 1655383,
-   "sha256": "d921f9a9dbba31c17e82aee2707b43cce050db753d2aaa563112061d86e4cd58"
   },
   "static/videos/s06/lineup7_dance_web.mp4": {
    "bytes": 3035943,
@@ -332,25 +320,25 @@
    "bytes": 299771,
    "sha256": "c35663f0d419e434e19c9bce0f11d2e4f9ce5ec9c93d36e3a458431ef09d7021"
   },
-  "static/videos/s31/crowd47_macarena_web.mp4": {
-   "bytes": 1388893,
-   "sha256": "d372243950f37575d55aad47398602831c8b1ac710d965f584731d826be12161"
-  },
-  "static/videos/s33/h1_hip_order_web.mp4": {
-   "bytes": 329307,
-   "sha256": "6f7ac9cbe5828f1b336b05865aee09d8fd7a954cac50968ebc1bcea86642fc8e"
-  },
   "static/videos/s34/byor_preview_v6_web.mp4": {
    "bytes": 713919,
    "sha256": "e3443ad9c3c1b6cfec4f62d6189f9600b9a473aa55e4d16bbef226cad1601d59"
   },
-  "static/videos/s35/bodygen_recipes_row4_web.mp4": {
-   "bytes": 455819,
-   "sha256": "9462c7fe232c6c04bfb1e9549cb6243b3348958d62e91d1685733efc2cfe9226"
+  "static/videos/s36/bodygen_grid_3x4_v2_web.mp4": {
+   "bytes": 1438094,
+   "sha256": "9ff7d6e5b29d6af9fc289d75408e7a74b2186c960bfbf800c7702b9f8d29535e"
+  },
+  "static/videos/s36/title_hulk_mac_1080_web.mp4": {
+   "bytes": 6799554,
+   "sha256": "99460e65477a6690bc0234a3402704f09bbdd812896b4a0afd06b80628232a33"
   },
   "static/videos/v11/dance4_seen15_web.mp4": {
    "bytes": 4819330,
    "sha256": "0785a4a62be10117a292aca785196b91a2e64472e5bc7b911a94080bf0a45bb0"
+  },
+  "static/videos/w02/abd5_dials_web.mp4": {
+   "bytes": 1113476,
+   "sha256": "d57bd99095f95cdc7dc54fcbb33580c6d2b41a8ebad0d060822f4e7629db5481"
   },
   "static/videos/wall6b/dr02pro.mp4": {
    "bytes": 698344,
@@ -377,7 +365,7 @@
    "sha256": "d22e84df73e2794dd100daeeacdb863c343bd9399f33d8147c0f0ba3526fa1ab"
   }
  },
- "launch_edits": "authors, credit line, paper link and paper PDF added, tab icon removed, after staging",
- "made_from_draft": "s35.html",
- "total_bytes": 269168265
+ "launch_edits": "launch_patch_v1.py",
+ "made_from_draft": "w06.html",
+ "total_bytes": 274590693
 }
