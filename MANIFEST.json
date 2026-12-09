@@ -257,8 +257,8 @@
    "sha256": "762861fb039ac100e035de950ab185488a07f4408380994f7f7c0cd97117df06"
   },
   "index.html": {
-   "bytes": 46797,
-   "sha256": "cbdeb007907611166b4fee7b2c117ec6db361467afa7b86d41c7f6935622c45d"
+   "bytes": 47157,
+   "sha256": "bee291fd62d6643884478941d0949f43ba30a34e96327a5f3b13f4d1abc0c812"
   },
   "static/fonts/InterVariable.woff2": {
    "bytes": 352240,
@@ -315,6 +315,10 @@
   "static/images/s34/byor_preview_v6_poster.jpg": {
    "bytes": 116488,
    "sha256": "9a5eecbf707eae7634d8cb70698d8d3c2be8369ce6e2c83f79042fe9cad43de7"
+  },
+  "static/paper/CanonMimic.pdf": {
+   "bytes": 3540260,
+   "sha256": "718ebb710587a898e9461e9aeaecac5f43d0704749d7c2b67ce8d0012bde7bf4"
   },
   "static/videos/s01/one_to_crowd_white_web.mp4": {
    "bytes": 1655383,
@@ -373,7 +377,7 @@
    "sha256": "d22e84df73e2794dd100daeeacdb863c343bd9399f33d8147c0f0ba3526fa1ab"
   }
  },
- "launch_edits": "authors, credit line and paper line changed in index.html after staging",
+ "launch_edits": "authors, credit line, paper link and paper PDF added, tab icon removed, after staging",
  "made_from_draft": "s35.html",
- "total_bytes": 265625912
+ "total_bytes": 269166532
 }
