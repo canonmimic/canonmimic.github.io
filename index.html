@@ -465,6 +465,13 @@
     const kick = () => auto().forEach(v => { const r = v.getBoundingClientRect();
       if (v.paused && v.offsetParent && r.bottom > 0 && r.top < innerHeight) v.play().catch(() => { v.controls = true; }); });
     addEventListener('touchend', kick, { passive: true }); addEventListener('click', kick);
+    /* WeChat's built-in browser refuses play() outside a user action; a start made inside its bridge callback is allowed on iOS. */
+    const P = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () { const v = this; const p = P.call(v); if (!p || !p.catch) return p;
+      return p.catch(err => { if (!window.WeixinJSBridge) throw err;
+        return new Promise((ok, no) => WeixinJSBridge.invoke('getNetworkType', {}, () => { const q = P.call(v); q && q.then ? q.then(ok, no) : ok(); })); }); };
+    const wx = () => WeixinJSBridge.invoke('getNetworkType', {}, kick);
+    if (window.WeixinJSBridge) wx(); else document.addEventListener('WeixinJSBridgeReady', wx, false);
   })();
 </script>
 </body>
