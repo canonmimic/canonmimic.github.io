@@ -444,7 +444,7 @@
       const tabs = [...document.querySelectorAll('#closer .tabbtn')];
       tabs.forEach(b => b.addEventListener('click', () => { tabs.forEach(x => { const on = x === b; x.setAttribute('aria-selected', on);
         const p = document.getElementById(x.dataset.panel); p.hidden = !on; const v = p.querySelector('video'); if (v) { if (on) v.play().catch(() => {}); else v.pause(); } }); }));
-      if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.play().catch(() => {}); else e.target.pause(); }), { threshold: 0.25 });
+      if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.play().catch(() => { e.target.controls = true; }); else e.target.pause(); }), { threshold: 0.25 });
         document.querySelectorAll('video[data-auto]').forEach(v => io.observe(v)); }
       else document.querySelectorAll('video[data-auto]').forEach(v => { v.autoplay = true; v.play().catch(() => {}); });
     })();
@@ -454,5 +454,18 @@
   x.addEventListener("click", () => { x.classList.toggle("b"); go(); }); go();
   if ("IntersectionObserver" in window) new IntersectionObserver(es => { on = es[0].isIntersecting; if (!on) x.classList.remove("b"); }, { threshold: 0.4 }).observe(x); else on = true; });</script>
 
+<script>
+  /* Phones that refuse to start a video on their own (low power mode, in-app browsers): mark every video as muted
+     and inline in script too, show the play control when a start is refused, and start the visible ones on the first tap. */
+  (function () {
+    const auto = () => document.querySelectorAll('video[data-auto], video.vid');
+    const fix = v => { v.muted = true; v.defaultMuted = true; v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); };
+    document.querySelectorAll('video').forEach(fix);
+    new MutationObserver(() => document.querySelectorAll('video').forEach(fix)).observe(document.body, { childList: true, subtree: true });
+    const kick = () => auto().forEach(v => { const r = v.getBoundingClientRect();
+      if (v.paused && v.offsetParent && r.bottom > 0 && r.top < innerHeight) v.play().catch(() => { v.controls = true; }); });
+    addEventListener('touchend', kick, { passive: true }); addEventListener('click', kick);
+  })();
+</script>
 </body>
 </html>

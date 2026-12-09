@@ -257,8 +257,8 @@
    "sha256": "762861fb039ac100e035de950ab185488a07f4408380994f7f7c0cd97117df06"
   },
   "index.html": {
-   "bytes": 47157,
-   "sha256": "bee291fd62d6643884478941d0949f43ba30a34e96327a5f3b13f4d1abc0c812"
+   "bytes": 48186,
+   "sha256": "d748f6399d7c3e9a65bedd69cbf57fdf3111558cc5d6ca92d2cdac0f4d070c2f"
   },
   "static/fonts/InterVariable.woff2": {
    "bytes": 352240,
@@ -379,5 +379,5 @@
  },
  "launch_edits": "authors, credit line, paper link and paper PDF added, tab icon removed, after staging",
  "made_from_draft": "s35.html",
- "total_bytes": 269166532
+ "total_bytes": 269167561
 }
