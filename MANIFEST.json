@@ -257,8 +257,8 @@
    "sha256": "762861fb039ac100e035de950ab185488a07f4408380994f7f7c0cd97117df06"
   },
   "index.html": {
-   "bytes": 51583,
-   "sha256": "86bb79b112aaa23f026c1e449bb7337881907f014532e9f6ce38a663debe372f"
+   "bytes": 53029,
+   "sha256": "38a8f93e4ae26d6b3fb6adc669e2932a33ca1c3d654a613aeb20e4d3e84bace9"
   },
   "static/fonts/InterVariable.woff2": {
    "bytes": 352240,
@@ -275,6 +275,10 @@
   "static/images/launch/canonmimic_demo_poster.jpg": {
    "bytes": 22790,
    "sha256": "9f645d13e9c2749466250c9792e10bd14cc93bc07744bc8fba3de9ed972d2378"
+  },
+  "static/images/launch/canonmimic_demo_v6_poster.jpg": {
+   "bytes": 22775,
+   "sha256": "13ab8446c33419eb1f53cfeb4cda884995dbc756fe9db194b4fd310fbdd55fbf"
   },
   "static/images/posters/dance15.jpg": {
    "bytes": 38105,
@@ -383,5 +387,5 @@
  },
  "launch_edits": "launch_patch_v1.py",
  "made_from_draft": "w06.html",
- "total_bytes": 293498859
+ "total_bytes": 293523080
 }

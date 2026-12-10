@@ -168,6 +168,9 @@
     .fbar i { position:absolute; left:0; top:9px; height:4px; width:0; border-radius:2px; background:var(--acc); }
     .fbar i::after { content:""; position:absolute; right:-6px; top:-4px; width:12px; height:12px; border-radius:50%; background:var(--acc); }
     .hero .media .wrap:hover .fbar, .fbar:focus-visible, .fbar.drag { opacity:1; } @media (hover:none) { .fbar { opacity:1; } }
+    .auth a { color:inherit; text-decoration:underline; text-decoration-color:var(--hair); text-underline-offset:3px; } .auth a:hover { text-decoration-color:var(--ink); }
+    .fsnd { position:absolute; height:30px; padding:0 12px; border-radius:999px; border:1px solid rgba(29,29,31,.25); background:rgba(255,255,255,.78); color:var(--ink); font:500 12.5px/1 inherit; font-family:inherit; cursor:pointer; opacity:0; transition:opacity .2s; }
+    .hero .media .wrap:hover .fsnd, .fsnd:focus-visible, .fsnd[aria-pressed=true] { opacity:1; } @media (hover:none) { .fsnd { opacity:1; } }
     @media (prefers-reduced-motion:no-preference) { .tin { animation:tin .4s cubic-bezier(.4,0,.2,1) both; } @keyframes tin { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } } }
 </style>
 </head>
@@ -193,10 +196,11 @@
       <p class="hero-cta"><a class="cta" href="#build">Build your own robot</a></p>
     </div>
     <div class="media"><div class="wrap" style="padding:0">
-      <video id="film" data-auto autoplay muted loop playsinline preload="auto" poster="static/images/launch/canonmimic_demo_poster.jpg">
-        <source src="static/videos/launch/canonmimic_demo_web.mp4" type="video/mp4">
+      <video id="film" data-auto autoplay muted loop playsinline preload="auto" poster="static/images/launch/canonmimic_demo_v6_poster.jpg">
+        <source src="static/videos/launch/canonmimic_demo_v6_web.mp4" type="video/mp4">
       </video>
       <div class="fbar" id="fbar" role="slider" aria-label="Position in the film" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><i></i></div>
+      <button class="fsnd" id="fsnd" type="button" aria-pressed="false">Sound off</button>
     </div></div>
     </div>
   </section>
@@ -362,7 +366,7 @@
     <div class="copy">
       <p class="eyebrow">Paper</p>
       <h2>CanonMimic: A Canonical Interface for Zero-Shot Motion Tracking on Unseen Humanoids</h2>
-      <p class="note" style="font-size:17px;color:var(--ink)">Gaoxiang Zhao*, Geng Chen*, Lingjie Liu</p>
+      <p class="note auth" style="font-size:17px;color:var(--ink)"><a href="https://seerier.github.io/" target="_blank" rel="noopener">Gaoxiang Zhao</a>*, <a href="https://jc043.github.io/" target="_blank" rel="noopener">Geng Chen</a>*, <a href="https://lingjie0206.github.io/" target="_blank" rel="noopener">Lingjie Liu</a></p>
       <p class="note" style="margin-top:4px">University of Pennsylvania &middot; *Equal contribution</p>
       <p class="note" style="font-size:17px"><a href="static/paper/CanonMimic.pdf" target="_blank" rel="noopener">Paper (PDF)</a></p>
       <p class="note">Code and trained policy: coming soon.</p>
@@ -471,7 +475,7 @@
      and inline in script too, show the play control when a start is refused, and start the visible ones on the first tap. */
   (function () {
     const auto = () => document.querySelectorAll('video[data-auto], video.vid');
-    const fix = v => { v.muted = true; v.defaultMuted = true; v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); };
+    const fix = v => { if (v.dataset.sound) return; v.muted = true; v.defaultMuted = true; v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); };
     document.querySelectorAll('video').forEach(fix);
     new MutationObserver(() => document.querySelectorAll('video').forEach(fix)).observe(document.body, { childList: true, subtree: true });
     const kick = () => auto().forEach(v => { const r = v.getBoundingClientRect();
@@ -485,8 +489,10 @@
       film.addEventListener('timeupdate', draw);
       const place = () => { const W = film.clientWidth, H = film.clientHeight, ar = (film.videoWidth || 16) / (film.videoHeight || 9);
         const w = Math.min(W, H * ar), h = w / ar, x = (W - w) / 2, y = (H - h) * 0.35;   /* the picture inside the box: object-fit contain, position center 35% */
-        bar.style.left = (film.offsetLeft + x + w * 0.04) + 'px'; bar.style.right = 'auto'; bar.style.width = (w * 0.92) + 'px'; bar.style.top = (film.offsetTop + y + h - 34) + 'px'; bar.style.bottom = 'auto'; };
+        bar.style.left = (film.offsetLeft + x + w * 0.04) + 'px'; bar.style.right = 'auto'; bar.style.width = (w * 0.92) + 'px'; bar.style.top = (film.offsetTop + y + h - 34) + 'px'; bar.style.bottom = 'auto';
+        const sb = document.getElementById('fsnd'); if (sb) { sb.style.left = (film.offsetLeft + x + w * 0.96 - sb.offsetWidth) + 'px'; sb.style.top = (film.offsetTop + y + h - 72) + 'px'; } };
       place(); film.addEventListener('loadedmetadata', place); addEventListener('resize', place);
+      const snd = document.getElementById('fsnd'); if (snd) snd.addEventListener('click', () => { film.dataset.sound = '1'; film.muted = !film.muted; snd.setAttribute('aria-pressed', String(!film.muted)); snd.textContent = film.muted ? 'Sound off' : 'Sound on'; place(); if (film.paused) film.play().catch(() => {}); });
       const dp = document.getElementById('demoPill'); if (dp) dp.addEventListener('click', () => { film.currentTime = 0; draw(); film.play().catch(() => {}); });
       bar.addEventListener('pointerdown', e => { bar.classList.add('drag'); bar.setPointerCapture(e.pointerId); seek(e); });
       bar.addEventListener('pointermove', e => { if (bar.classList.contains('drag')) seek(e); });
