@@ -332,6 +332,7 @@ dialog .body b { color: var(--ink); }
 .totop span { font-size: 17px; }
 
 /* narrow screens: the stage on top, the controls below it, one column */
+@media (max-width: 1600px) { html:not(.embedded) .presets .eyebrow .long, html:not(.embedded) #aboutBtn .long { display: none; } html:not(.embedded) .presets .eyebrow .short, html:not(.embedded) #aboutBtn .short { display: inline; } }
 @media (max-width: 1420px) { .presets .eyebrow .long, #aboutBtn .long { display: none; } .presets .eyebrow .short, #aboutBtn .short { display: inline; } .top h1 { font-size: 18px; }
   [data-skin="arcade"] .top h1 { font-size: 16px; letter-spacing: .1em; } [data-skin="arcade"] .top .btn { letter-spacing: .05em; padding-left: 9px; padding-right: 9px; } }
 @media (max-width: 900px) {
