@@ -21,6 +21,9 @@
      editor has two tabs, Body (robot, recipe, body parts and sliders) and Motion (kind, motion, display options). On a
      phone the viewer and the tab bar stay at the top of the screen and the tab's controls scroll below them. Trial:
      window.BYOR_LAYOUT = 'split' or ?layout=split; ?layout=classic the earlier layout. */
+  /* the tracking-error plot under the stage: off on the public page (owner 2026-12-10: its labels overlap at some
+     sizes and devices; not shown until that is done well). ?trace=1 shows it (our own checks). */
+  var TRACE = /[?&]trace=1/.test(location.search);
   var SPLIT = !/[?&]layout=classic/.test(location.search) && (window.BYOR_LAYOUT === 'split' || /[?&]layout=split/.test(location.search));
   /* The body is edited part by part, as in a game's character creator: a part has its sliders, the links it lights up
      on the robot, and where the camera looks while it is open (fy: height as a share of the root's, dist in metres).
@@ -438,8 +441,8 @@
   function setMonitor(on) {
     S.monitor = on;
     $('monBtn').setAttribute('aria-pressed', on ? 'true' : 'false');
-    $('monBtn').textContent = on ? 'Hide monitor' : 'Monitor';
-    $('trace').hidden = !(on && S.mode === 'live');
+    $('monBtn').textContent = 'Reference: ' + (on ? 'on' : 'off');   /* was Monitor / Hide monitor (owner 2026-12-10: say it is the reference motion); "Show reference" took a second row of the dock at 1280 px */
+    $('trace').hidden = !(TRACE && on && S.mode === 'live');
     if (T.ghost && !on) T.ghost.visible = false;
   }
   /* ---------------- shells of a changed body: one warp for the whole robot (skin.js) ----------------
@@ -1263,8 +1266,8 @@
   }
   function liveReadouts() {
     var eng = S.live.engine, c = eng.clips[eng.ci];
-    $('trace').hidden = !S.monitor;
-    if (S.monitor) monitorTrace(eng);
+    $('trace').hidden = !(TRACE && S.monitor);
+    if (TRACE && S.monitor) monitorTrace(eng);
     $('scrub').max = c.frames - 1;
     $('scrub').value = eng.f;
     $('time').textContent = fmt(eng.f / 50, 2) + ' / ' + fmt((c.frames - 1) / 50, 2) + ' s';
@@ -1494,7 +1497,7 @@
     { el: '.side', tab: 'body', t: 'Change the body', p: 'Pick a body part, then drag its sliders. Every slider stays inside the range the training bodies covered.' },
     { el: '#cats', tab: 'motion', t: 'Pick a kind of motion', p: 'Dance, act it out, walk and run, warm up, or gestures.' },
     { el: '#motions', tab: 'motion', t: 'Pick a motion', p: 'The robot starts it at once. The dot shows whether the original robot passed the motion in our simulation: round for a pass, square for a fail.' },
-    { el: '#monBtn', tab: 'motion', t: 'See how well it tracks', p: 'Monitor draws the reference motion as a see-through blue robot and plots the tracking error.' },
+    { el: '#monBtn', tab: 'motion', t: 'See the reference motion', p: 'Turn Reference on to see the reference motion, the motion the policy is asked to follow, as a see-through blue robot.' },
     { t: 'Your turn', p: 'Most bodies you can build here are new to the policy. Drag the 3D view to look around. How to play, at the top, shows this tour again.' }
   ];
   /* The first visit opens a 3-step tour by itself (owner, 2026-12-09 evening: "强制一个3步的新手教程……做3步新手教程的
