@@ -139,6 +139,9 @@
     .byor-t { font:600 24px/1.2 var(--display); margin:0; } .byor-s { font-size:14px; color:var(--ink2); margin:0; }
     .byor-go { border:0; border-radius:999px; padding:20px 40px; font:500 21px/1 var(--text); color:#F6F1E9; background:var(--acc); cursor:pointer; } .byor-go:hover { filter:brightness(1.08); }
     .byor-stage iframe { display:block; width:100%; height:100%; border:0; background:var(--band); }
+    .byor-head { display:flex; justify-content:flex-end; margin:0 0 12px; }
+    .byor-x { display:inline-flex; align-items:center; gap:10px; border:0; border-radius:999px; padding:14px 26px; font:600 18px/1 var(--text); color:#F6F1E9; background:var(--ink); cursor:pointer; } .byor-x:hover { filter:brightness(1.25); } .byor-x span { font-size:20px; }
+    .byor-sheet-bar .byor-x { padding:12px 20px; font-size:17px; }
     .byor-tools { display:flex; justify-content:flex-end; gap:8px; margin-top:10px; }
     .byor-sheet { position:fixed; inset:0; z-index:100; display:flex; flex-direction:column; background:var(--page); }
     .byor-sheet-bar { flex:none; display:flex; align-items:center; gap:12px; padding:8px 12px; padding-top:max(8px, env(safe-area-inset-top)); background:var(--band); border-bottom:1px solid var(--hair); }
@@ -218,6 +221,7 @@
       <p class="lead">Pick a robot, drag its limbs, mass and motors, and watch the same policy move the body you made.</p>
     </div>
     <div class="byor-wrap wrap" id="byor-wrap">
+      <div class="byor-head" id="byor-head" hidden><button class="byor-x" id="byor-close" type="button"><span aria-hidden="true">&#x2715;</span> Close the simulator</button></div>
       <div class="byor-stage" id="byor-stage">
         <div class="byor-lock" id="byor-lock">
           <video class="byor-rec" data-auto muted loop playsinline preload="metadata" poster="static/images/s34/byor_preview_v6_poster.jpg" aria-label="Screen recording of the demo: a Unitree G1 dances in the live simulation, then it becomes a G1 Hulk, a stocky Booster T1, a long-legged RP1 and an N1 Hulk, and the same policy keeps dancing."><source src="static/videos/s34/byor_preview_v6_web.mp4" type="video/mp4"></video>
@@ -433,7 +437,7 @@
     const launch = document.getElementById("byor-launch"), s = document.createElement("div"), bar = document.createElement("div"),
       back = document.createElement("button"), t = document.createElement("span"), f = document.createElement("iframe");
     s.id = "byor-sheet"; s.className = "byor-sheet"; s.setAttribute("role", "dialog"); s.setAttribute("aria-modal", "true"); s.setAttribute("aria-label", "Build your own robot");
-    bar.className = "byor-sheet-bar"; back.className = "pill"; back.type = "button"; back.textContent = "\u2190 Back to the page"; t.textContent = "Build your own robot";
+    bar.className = "byor-sheet-bar"; back.className = "byor-x"; back.type = "button"; back.innerHTML = '<span aria-hidden="true">&#x2715;</span> Close'; t.textContent = "Build your own robot";
     f.title = "Build your own robot: interactive 3D viewer"; f.allow = "fullscreen"; f.src = src;
     bar.append(back, t); s.append(bar, f); document.body.appendChild(s); document.documentElement.classList.add("byor-sheet-on"); back.focus();
     let pushed = false;  // the phone's back gesture closes the builder instead of leaving the page
@@ -447,12 +451,16 @@
   };
   // Build your own robot: the viewer is an iframe that is created only when the visitor presses the button.
   (function () {
-    const wrap = document.getElementById("byor-wrap"), stage = document.getElementById("byor-stage"), full = document.getElementById("byor-full");
+    const wrap = document.getElementById("byor-wrap"), stage = document.getElementById("byor-stage"), full = document.getElementById("byor-full"),
+      lock = document.getElementById("byor-lock"), head = document.getElementById("byor-head");
+    document.getElementById("byor-close").addEventListener("click", function () {   // stops the simulation: the iframe is removed
+      const f = document.getElementById("byor"); if (f) f.remove(); lock.hidden = false; wrap.classList.remove("open"); head.hidden = true; full.hidden = true;
+      wrap.scrollIntoView({ block: "center" }); document.getElementById("byor-launch").focus(); });
     document.getElementById("byor-launch").addEventListener("click", function () {
       if (stage.clientWidth <= 900) { byorSheet("build-your-own-robot/index.html"); return; }
       const f = document.createElement("iframe");
       f.id = "byor"; f.title = "Build your own robot: interactive 3D viewer"; f.allow = "fullscreen"; f.src = "build-your-own-robot/index.html";
-      document.getElementById("byor-lock").remove(); wrap.classList.add("open"); stage.appendChild(f);
+      lock.hidden = true; wrap.classList.add("open"); stage.appendChild(f); head.hidden = false;
       full.hidden = !(document.fullscreenEnabled && f.requestFullscreen);
       f.addEventListener("load", function () { try { f.contentWindow.focus(); } catch (e) {} });
     });

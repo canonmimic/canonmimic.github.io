@@ -81,8 +81,8 @@
    "sha256": "da70a93aeb84391287234f9b8e5395e13ef9f2403ebf77f4b886db6479b8f493"
   },
   "build-your-own-robot/index.html": {
-   "bytes": 48303,
-   "sha256": "eb98c3344a7175d772b77e493b5ccb0c2c640b70d1d81ca59c00e762ae55c05a"
+   "bytes": 48949,
+   "sha256": "fa3ab8a28577919eb7d0f5eaa6a1585905280c3af57ce4bc6d7eb35bfa642336"
   },
   "build-your-own-robot/live.js": {
    "bytes": 29607,
@@ -257,8 +257,8 @@
    "sha256": "762861fb039ac100e035de950ab185488a07f4408380994f7f7c0cd97117df06"
   },
   "index.html": {
-   "bytes": 55486,
-   "sha256": "da5545a2ea37ad88354df32c8f52cb79d17a5b2b2582c869b2f606bd8737e94a"
+   "bytes": 56589,
+   "sha256": "f4c7df2dd231b7300ed8f118d02b06ced290ac87a8c42a0fa9154eec866faf49"
   },
   "static/fonts/InterVariable.woff2": {
    "bytes": 352240,
@@ -387,5 +387,5 @@
  },
  "launch_edits": "launch_patch_v1.py",
  "made_from_draft": "w06.html",
- "total_bytes": 293574079
+ "total_bytes": 293575828
 }
