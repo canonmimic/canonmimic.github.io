@@ -162,6 +162,7 @@
     .note a, .cap a, details a, .notes a, .faq a, small a { color:var(--ink); text-decoration:underline; text-underline-offset:2px; }
     .hero .media video { border-radius:22px; }
     .hero .media .wrap { position:relative; }
+    #film { scroll-margin-top:76px; }
     .fbar { position:absolute; left:4%; right:4%; bottom:10px; height:22px; cursor:pointer; opacity:0; transition:opacity .2s; touch-action:none; }
     .fbar::before { content:""; position:absolute; left:0; right:0; top:9px; height:4px; border-radius:2px; background:rgba(29,29,31,.22); }
     .fbar i { position:absolute; left:0; top:9px; height:4px; width:0; border-radius:2px; background:var(--acc); }
@@ -173,7 +174,7 @@
 <body>
   <header class="nav" aria-label="Page">
     <a class="nav-title" href="#top">CanonMimic</a>
-    <a class="pill hide-sm" href="#closer">Videos</a>
+    <a class="pill hide-sm" id="demoPill" href="#film">Demo</a>
     <a class="pill hide-sm" href="#interface">Interface</a>
     <a class="pill hide-sm" href="#bodies">Body generator</a>
     <a class="pill hide-sm" href="#results">Results</a>
@@ -485,6 +486,7 @@
         const w = Math.min(W, H * ar), h = w / ar, x = (W - w) / 2, y = (H - h) * 0.35;   /* the picture inside the box: object-fit contain, position center 35% */
         bar.style.left = (film.offsetLeft + x + w * 0.04) + 'px'; bar.style.right = 'auto'; bar.style.width = (w * 0.92) + 'px'; bar.style.top = (film.offsetTop + y + h - 34) + 'px'; bar.style.bottom = 'auto'; };
       place(); film.addEventListener('loadedmetadata', place); addEventListener('resize', place);
+      const dp = document.getElementById('demoPill'); if (dp) dp.addEventListener('click', () => { film.currentTime = 0; draw(); film.play().catch(() => {}); });
       bar.addEventListener('pointerdown', e => { bar.classList.add('drag'); bar.setPointerCapture(e.pointerId); seek(e); });
       bar.addEventListener('pointermove', e => { if (bar.classList.contains('drag')) seek(e); });
       const up = () => bar.classList.remove('drag'); bar.addEventListener('pointerup', up); bar.addEventListener('pointercancel', up);
