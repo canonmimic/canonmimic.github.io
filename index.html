@@ -163,14 +163,16 @@
     .hero .media video { border-radius:22px; }
     .hero .media .wrap { position:relative; }
     #film { scroll-margin-top:76px; }
-    .fbar { position:absolute; left:4%; right:4%; bottom:10px; height:22px; cursor:pointer; opacity:0; transition:opacity .2s; touch-action:none; }
+    .fctl { position:absolute; display:flex; align-items:center; gap:10px; height:34px; opacity:0; transition:opacity .2s; }
+    .hero .media .wrap:hover .fctl, .fctl:focus-within, .fctl.on { opacity:1; } @media (hover:none) { .fctl { opacity:1; } .fvol { display:none; } }
+    .fbtn { flex:none; width:32px; height:32px; display:grid; place-items:center; border-radius:50%; border:1px solid rgba(29,29,31,.22); background:rgba(255,255,255,.8); color:var(--ink); cursor:pointer; padding:0; }
+    .fbtn svg { width:14px; height:14px; fill:currentColor; }
+    .fbar { position:relative; flex:1; height:22px; cursor:pointer; touch-action:none; }
     .fbar::before { content:""; position:absolute; left:0; right:0; top:9px; height:4px; border-radius:2px; background:rgba(29,29,31,.22); }
     .fbar i { position:absolute; left:0; top:9px; height:4px; width:0; border-radius:2px; background:var(--acc); }
     .fbar i::after { content:""; position:absolute; right:-6px; top:-4px; width:12px; height:12px; border-radius:50%; background:var(--acc); }
-    .hero .media .wrap:hover .fbar, .fbar:focus-visible, .fbar.drag { opacity:1; } @media (hover:none) { .fbar { opacity:1; } }
+    .fvol { flex:none; width:84px; accent-color:var(--acc); cursor:pointer; }
     .auth a { color:inherit; text-decoration:underline; text-decoration-color:var(--hair); text-underline-offset:3px; } .auth a:hover { text-decoration-color:var(--ink); }
-    .fsnd { position:absolute; height:30px; padding:0 12px; border-radius:999px; border:1px solid rgba(29,29,31,.25); background:rgba(255,255,255,.78); color:var(--ink); font:500 12.5px/1 inherit; font-family:inherit; cursor:pointer; opacity:0; transition:opacity .2s; }
-    .hero .media .wrap:hover .fsnd, .fsnd:focus-visible, .fsnd[aria-pressed=true] { opacity:1; } @media (hover:none) { .fsnd { opacity:1; } }
     @media (prefers-reduced-motion:no-preference) { .tin { animation:tin .4s cubic-bezier(.4,0,.2,1) both; } @keyframes tin { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } } }
 </style>
 </head>
@@ -199,8 +201,12 @@
       <video id="film" data-auto autoplay muted loop playsinline preload="auto" poster="static/images/launch/canonmimic_demo_v6_poster.jpg">
         <source src="static/videos/launch/canonmimic_demo_v6_web.mp4" type="video/mp4">
       </video>
-      <div class="fbar" id="fbar" role="slider" aria-label="Position in the film" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><i></i></div>
-      <button class="fsnd" id="fsnd" type="button" aria-pressed="false">Sound off</button>
+      <div class="fctl" id="fctl">
+        <button class="fbtn" id="fplay" type="button" aria-label="Pause"><svg viewBox="0 0 16 16"><path d="M4 2h3v12H4zM9 2h3v12H9z"/></svg></button>
+        <div class="fbar" id="fbar" role="slider" aria-label="Position in the film" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><i></i></div>
+        <button class="fbtn" id="fsnd" type="button" aria-label="Turn sound on"><svg viewBox="0 0 16 16"><path d="M2 6h3l4-3.5v11L5 10H2z"/><path d="M11 5.5l4 5M15 5.5l-4 5" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button>
+        <input class="fvol" id="fvol" type="range" min="0" max="1" step="0.05" value="0" aria-label="Volume">
+      </div>
     </div></div>
     </div>
   </section>
@@ -459,7 +465,7 @@
       const tabs = [...document.querySelectorAll('#closer .tabbtn')];
       tabs.forEach(b => b.addEventListener('click', () => { tabs.forEach(x => { const on = x === b; x.setAttribute('aria-selected', on);
         const p = document.getElementById(x.dataset.panel); p.hidden = !on; const v = p.querySelector('video'); if (v) { if (on) v.play().catch(() => {}); else v.pause(); } }); }));
-      if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.play().catch(() => { e.target.controls = true; }); else e.target.pause(); }), { threshold: 0.25 });
+      if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => es.forEach(e => { if (e.target.dataset.hold) return; if (e.isIntersecting) e.target.play().catch(() => { if (e.target.id !== 'film') e.target.controls = true; }); else e.target.pause(); }), { threshold: 0.25 });
         document.querySelectorAll('video[data-auto]').forEach(v => io.observe(v)); }
       else document.querySelectorAll('video[data-auto]').forEach(v => { v.autoplay = true; v.play().catch(() => {}); });
     })();
@@ -479,7 +485,7 @@
     document.querySelectorAll('video').forEach(fix);
     new MutationObserver(() => document.querySelectorAll('video').forEach(fix)).observe(document.body, { childList: true, subtree: true });
     const kick = () => auto().forEach(v => { const r = v.getBoundingClientRect();
-      if (v.paused && v.offsetParent && r.bottom > 0 && r.top < innerHeight) v.play().catch(() => { v.controls = true; }); });
+      if (v.paused && v.offsetParent && r.bottom > 0 && r.top < innerHeight) v.play().catch(() => { if (v.id !== 'film') v.controls = true; }); });
     addEventListener('touchend', kick, { passive: true }); addEventListener('click', kick);
     /* Opening film: our own thin progress bar, shown while the pointer is over the film (always on a touch screen); click or drag to seek. */
     const film = document.getElementById('film'), bar = document.getElementById('fbar');
@@ -489,11 +495,27 @@
       film.addEventListener('timeupdate', draw);
       const place = () => { const W = film.clientWidth, H = film.clientHeight, ar = (film.videoWidth || 16) / (film.videoHeight || 9);
         const w = Math.min(W, H * ar), h = w / ar, x = (W - w) / 2, y = (H - h) * 0.35;   /* the picture inside the box: object-fit contain, position center 35% */
-        bar.style.left = (film.offsetLeft + x + w * 0.04) + 'px'; bar.style.right = 'auto'; bar.style.width = (w * 0.92) + 'px'; bar.style.top = (film.offsetTop + y + h - 34) + 'px'; bar.style.bottom = 'auto';
-        const sb = document.getElementById('fsnd'); if (sb) { sb.style.left = (film.offsetLeft + x + w * 0.96 - sb.offsetWidth) + 'px'; sb.style.top = (film.offsetTop + y + h - 72) + 'px'; } };
+        const c = document.getElementById('fctl'); c.style.left = (film.offsetLeft + x + w * 0.03) + 'px'; c.style.width = (w * 0.94) + 'px'; c.style.top = (film.offsetTop + y + h - 46) + 'px'; };
       place(); film.addEventListener('loadedmetadata', place); addEventListener('resize', place);
-      const snd = document.getElementById('fsnd'); if (snd) snd.addEventListener('click', () => { film.dataset.sound = '1'; film.muted = !film.muted; snd.setAttribute('aria-pressed', String(!film.muted)); snd.textContent = film.muted ? 'Sound off' : 'Sound on'; place(); if (film.paused) film.play().catch(() => {}); });
-      const dp = document.getElementById('demoPill'); if (dp) dp.addEventListener('click', () => { film.currentTime = 0; draw(); film.play().catch(() => {}); });
+      const ctl = document.getElementById('fctl'), pb = document.getElementById('fplay'), snd = document.getElementById('fsnd'), vol = document.getElementById('fvol');
+      const IP = '<svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg>', IZ = '<svg viewBox="0 0 16 16"><path d="M4 2h3v12H4zM9 2h3v12H9z"/></svg>';
+      const SM = '<svg viewBox="0 0 16 16"><path d="M2 6h3l4-3.5v11L5 10H2z"/><path d="M11 5.5l4 5M15 5.5l-4 5" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>';
+      const SO = '<svg viewBox="0 0 16 16"><path d="M2 6h3l4-3.5v11L5 10H2z"/><path d="M11 5a4 4 0 010 6M12.8 3.2a6.5 6.5 0 010 9.6" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>';
+      const showPlay = () => { const p = film.paused; pb.innerHTML = p ? IP : IZ; pb.setAttribute('aria-label', p ? 'Play' : 'Pause'); ctl.classList.toggle('on', p); };
+      const showSound = () => { const off = film.muted || film.volume === 0; snd.innerHTML = off ? SM : SO; snd.setAttribute('aria-label', off ? 'Turn sound on' : 'Turn sound off'); vol.value = off ? 0 : film.volume; };
+      /* a pause by the visitor holds: the page's own autoplay (scrolling, taps) does not restart the film until the visitor plays it again */
+      const hold = on => { if (on) { film.dataset.hold = '1'; film.removeAttribute('data-auto'); } else { delete film.dataset.hold; film.setAttribute('data-auto', ''); } };
+      const toggle = () => { if (film.paused) { hold(false); film.play().catch(() => {}); } else { hold(true); film.pause(); } };
+      pb.addEventListener('click', e => { e.stopPropagation(); toggle(); });
+      film.addEventListener('click', e => { e.stopPropagation(); toggle(); });
+      film.addEventListener('play', showPlay); film.addEventListener('pause', showPlay);
+      const sound = (muted, v) => { film.dataset.sound = '1'; if (v !== undefined) film.volume = v; film.muted = muted; showSound(); if (film.paused && !film.dataset.hold) film.play().catch(() => {}); };
+      snd.addEventListener('click', e => { e.stopPropagation(); const off = film.muted || film.volume === 0; sound(!off, off && film.volume === 0 ? 0.6 : undefined); });
+      vol.addEventListener('input', e => { const v = +vol.value; sound(v === 0, v); });
+      vol.addEventListener('click', e => e.stopPropagation());
+      showPlay(); showSound();
+      const dp = document.getElementById('demoPill'); if (dp) dp.addEventListener('click', () => { film.currentTime = 0; draw(); hold(false); film.play().catch(() => {}); });
+      bar.addEventListener('click', e => e.stopPropagation());
       bar.addEventListener('pointerdown', e => { bar.classList.add('drag'); bar.setPointerCapture(e.pointerId); seek(e); });
       bar.addEventListener('pointermove', e => { if (bar.classList.contains('drag')) seek(e); });
       const up = () => bar.classList.remove('drag'); bar.addEventListener('pointerup', up); bar.addEventListener('pointercancel', up);
