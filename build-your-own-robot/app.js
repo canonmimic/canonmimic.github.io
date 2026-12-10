@@ -104,7 +104,7 @@
       if (mq.addEventListener) mq.addEventListener('change', applyTheme);
     }
     new MutationObserver(function () { applyTheme(); highlight(); resize(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-skin'] });
-    if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas); else window.addEventListener('resize', resize);
+    if (window.ResizeObserver) { var ro = new ResizeObserver(resize); ro.observe(canvas); var dk = document.querySelector('.dock'); if (dk) ro.observe(dk); } else window.addEventListener('resize', resize);
     resize();
     canvas.addEventListener('pointerdown', function (e) { cam.drag = { x: e.clientX, y: e.clientY }; cam.down = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); canvas.style.cursor = 'grabbing'; });
     canvas.addEventListener('pointermove', function (e) {
@@ -176,6 +176,20 @@
     /* the robot stands in the middle of the free area between the panels, not of the window */
     var side = document.querySelector('.side'), rail = $('parts'), wide = window.innerWidth > 900;
     var ox = wide && side && rail && !SPLIT ? Math.round((side.offsetWidth - rail.offsetWidth) / 2) : 0, oy = wide && !SPLIT ? 34 : 0;
+    /* short screens: the motion dock covers the lower part of the stage. Fit the picture into the free band
+       between the top bar and the dock, so the feet stay visible; tall screens keep the old framing. */
+    var dock = document.querySelector('.dock'), top = document.querySelector('.ui.top');
+    if (wide && !SPLIT && dock && top && dock.offsetParent) {
+      var r = c.getBoundingClientRect(), y0 = top.getBoundingClientRect().bottom - r.top, y1 = dock.getBoundingClientRect().top - r.top;
+      var band = y1 - y0, vh = Math.min(h, band * 1.45);   /* virtual picture height: the band plus some air, never larger than before */
+      if (band > 120 && vh < h - 1) {
+        var cy = (y0 + y1) / 2 + 0.06 * band;            /* the robot's centre a little below the band's middle, as before */
+        T.camera.aspect = w / vh;
+        T.camera.setViewOffset(w, vh, ox, Math.round(vh / 2 - cy), w, h);
+        T.camera.updateProjectionMatrix();
+        return;
+      }
+    }
     if (ox || oy) T.camera.setViewOffset(w, h, ox, oy, w, h); else T.camera.clearViewOffset();
     T.camera.updateProjectionMatrix();
   }
