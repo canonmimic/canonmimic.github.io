@@ -185,7 +185,7 @@
       <p class="hero-cta"><a class="cta" href="#build">Build your own robot</a></p>
     </div>
     <div class="media"><div class="wrap" style="padding:0">
-      <video data-auto autoplay muted loop playsinline preload="auto" poster="static/images/launch/canonmimic_demo_poster.jpg">
+      <video id="film" data-auto autoplay muted loop playsinline preload="auto" poster="static/images/launch/canonmimic_demo_poster.jpg">
         <source src="static/videos/launch/canonmimic_demo_web.mp4" type="video/mp4">
       </video>
     </div></div>
@@ -470,6 +470,10 @@
     const kick = () => auto().forEach(v => { const r = v.getBoundingClientRect();
       if (v.paused && v.offsetParent && r.bottom > 0 && r.top < innerHeight) v.play().catch(() => { v.controls = true; }); });
     addEventListener('touchend', kick, { passive: true }); addEventListener('click', kick);
+    /* Opening film: the browser's own progress bar while the pointer is over it; on a touch screen a tap shows or hides it. */
+    const film = document.getElementById('film');
+    if (film) { film.addEventListener('mouseenter', () => { film.controls = true; }); film.addEventListener('mouseleave', () => { film.controls = false; });
+      film.addEventListener('touchend', () => { film.controls = !film.controls; }, { passive: true }); }
     /* WeChat's built-in browser refuses play() outside a user action; a start made inside its bridge callback is allowed on iOS. */
     const P = HTMLMediaElement.prototype.play;
     HTMLMediaElement.prototype.play = function () { const v = this; const p = P.call(v); if (!p || !p.catch) return p;
