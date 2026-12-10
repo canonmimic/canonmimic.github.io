@@ -309,7 +309,7 @@ dialog .body b { color: var(--ink); }
 .tour-dim { position: fixed; background: rgba(12, 16, 22, .55); }
 /* the button that opens the tour: large and coloured, the page itself opens straight into play (owner, 2026-12-09) */
 .btn.home { display: inline-flex; align-items: center; gap: 8px; background: #1D1D1F; border-color: #1D1D1F; color: #F6F1E9; font-weight: 700; font-size: 16px; padding: 10px 18px; text-decoration: none; }
-.btn.home:hover { filter: brightness(1.3); } html.embedded .btn.home { display: none; }
+.btn.home:hover { filter: brightness(1.3); }
 .btn.guide { display: inline-flex; align-items: center; gap: 8px; background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 15px; padding: 8px 16px; }
 .btn.guide i { font-style: normal; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--accent-ink); color: var(--accent); font: 700 13px/1 var(--font-body); }
 .tour-spot { position: fixed; border-radius: 10px; outline: 2px solid var(--cta); }
@@ -431,7 +431,10 @@ dialog .body b { color: var(--ink); }
    next to the card */
 body.touring #loadChip, body.touring #toast, body.touring #liveBadge { display: none; }
 </style>
-<script>try { if (window.top !== window.self) document.documentElement.classList.add("embedded"); } catch (e) { document.documentElement.classList.add("embedded"); }</script>
+<script>try { if (window.top !== window.self) document.documentElement.classList.add("embedded"); } catch (e) { document.documentElement.classList.add("embedded"); }
+/* "CanonMimic" button: opened alone it goes to the project page; inside the project page it asks the page to close the builder. */
+document.addEventListener("click", function (e) { const a = e.target.closest && e.target.closest("#homeBtn");
+  if (a && document.documentElement.classList.contains("embedded")) { e.preventDefault(); window.parent.postMessage({ canonmimic: "close-builder" }, "*"); } });</script>
 </head>
 <body>
 <div class="app">
