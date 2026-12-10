@@ -161,6 +161,12 @@
     .rule .rn { color:var(--ink2); }
     .note a, .cap a, details a, .notes a, .faq a, small a { color:var(--ink); text-decoration:underline; text-underline-offset:2px; }
     .hero .media video { border-radius:22px; }
+    .hero .media .wrap { position:relative; }
+    .fbar { position:absolute; left:4%; right:4%; bottom:10px; height:22px; cursor:pointer; opacity:0; transition:opacity .2s; touch-action:none; }
+    .fbar::before { content:""; position:absolute; left:0; right:0; top:9px; height:4px; border-radius:2px; background:rgba(29,29,31,.22); }
+    .fbar i { position:absolute; left:0; top:9px; height:4px; width:0; border-radius:2px; background:var(--acc); }
+    .fbar i::after { content:""; position:absolute; right:-6px; top:-4px; width:12px; height:12px; border-radius:50%; background:var(--acc); }
+    .hero .media .wrap:hover .fbar, .fbar:focus-visible, .fbar.drag { opacity:1; } @media (hover:none) { .fbar { opacity:1; } }
     @media (prefers-reduced-motion:no-preference) { .tin { animation:tin .4s cubic-bezier(.4,0,.2,1) both; } @keyframes tin { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } } }
 </style>
 </head>
@@ -188,10 +194,9 @@
       <video id="film" data-auto autoplay muted loop playsinline preload="auto" poster="static/images/launch/canonmimic_demo_poster.jpg">
         <source src="static/videos/launch/canonmimic_demo_web.mp4" type="video/mp4">
       </video>
+      <div class="fbar" id="fbar" role="slider" aria-label="Position in the film" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><i></i></div>
     </div></div>
     </div>
-    <div class="wrap"><p class="cap" style="margin-inline:auto;text-align:center">One robot changes shape, then the view opens on a crowd of 47 bodies. Same network and weights, a dance that was not used in training.</p>
-    <details class="more" style="margin-inline:auto;text-align:left"><summary>Details</summary><p>The lead Unitree G1 changes into a body set by hand with thicker limbs, 57.7 kg against the G1's 33.3 kg. It is not a body of the training set. Nine more training robots each change into a body generated from them, and 37 more generated training bodies join. Every body was simulated alone and passes on this dance. The change of shape, the fade-in and the camera are editing.</p></details></div>
   </section>
 
   <section class="sec" id="build" style="padding-top:calc(var(--sec) * .6)">
@@ -470,10 +475,20 @@
     const kick = () => auto().forEach(v => { const r = v.getBoundingClientRect();
       if (v.paused && v.offsetParent && r.bottom > 0 && r.top < innerHeight) v.play().catch(() => { v.controls = true; }); });
     addEventListener('touchend', kick, { passive: true }); addEventListener('click', kick);
-    /* Opening film: the browser's own progress bar while the pointer is over it; on a touch screen a tap shows or hides it. */
-    const film = document.getElementById('film');
-    if (film) { film.addEventListener('mouseenter', () => { film.controls = true; }); film.addEventListener('mouseleave', () => { film.controls = false; });
-      film.addEventListener('touchend', () => { film.controls = !film.controls; }, { passive: true }); }
+    /* Opening film: our own thin progress bar, shown while the pointer is over the film (always on a touch screen); click or drag to seek. */
+    const film = document.getElementById('film'), bar = document.getElementById('fbar');
+    if (film && bar) { const fill = bar.firstElementChild;
+      const draw = () => { const p = film.duration ? film.currentTime / film.duration : 0; fill.style.width = (p * 100) + '%'; bar.setAttribute('aria-valuenow', Math.round(p * 100)); };
+      const seek = e => { const r = bar.getBoundingClientRect(); if (film.duration) film.currentTime = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * film.duration; draw(); };
+      film.addEventListener('timeupdate', draw);
+      const place = () => { const W = film.clientWidth, H = film.clientHeight, ar = (film.videoWidth || 16) / (film.videoHeight || 9);
+        const w = Math.min(W, H * ar), h = w / ar, x = (W - w) / 2, y = (H - h) * 0.35;   /* the picture inside the box: object-fit contain, position center 35% */
+        bar.style.left = (film.offsetLeft + x + w * 0.04) + 'px'; bar.style.right = 'auto'; bar.style.width = (w * 0.92) + 'px'; bar.style.top = (film.offsetTop + y + h - 34) + 'px'; bar.style.bottom = 'auto'; };
+      place(); film.addEventListener('loadedmetadata', place); addEventListener('resize', place);
+      bar.addEventListener('pointerdown', e => { bar.classList.add('drag'); bar.setPointerCapture(e.pointerId); seek(e); });
+      bar.addEventListener('pointermove', e => { if (bar.classList.contains('drag')) seek(e); });
+      const up = () => bar.classList.remove('drag'); bar.addEventListener('pointerup', up); bar.addEventListener('pointercancel', up);
+      bar.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { film.currentTime += e.key === 'ArrowRight' ? 5 : -5; draw(); e.preventDefault(); } }); }
     /* WeChat's built-in browser refuses play() outside a user action; a start made inside its bridge callback is allowed on iOS. */
     const P = HTMLMediaElement.prototype.play;
     HTMLMediaElement.prototype.play = function () { const v = this; const p = P.call(v); if (!p || !p.catch) return p;
