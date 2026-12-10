@@ -257,8 +257,8 @@
    "sha256": "762861fb039ac100e035de950ab185488a07f4408380994f7f7c0cd97117df06"
   },
   "index.html": {
-   "bytes": 49148,
-   "sha256": "a7e7378e5b47cd59ffe8c9f4c5e01c846ddc2ea78084c575b3dc6e10d382d87f"
+   "bytes": 49159,
+   "sha256": "60b5448c14fc5fe4188cf954281daad2684b30660be0c932321b55954e0825a0"
   },
   "static/fonts/InterVariable.woff2": {
    "bytes": 352240,
@@ -271,6 +271,10 @@
   "static/images/iface_v1/explode_g1.webp": {
    "bytes": 521642,
    "sha256": "89ab3506cd836598e874a729a735f6e2c863f7c64858cec2ca1a8d6c7448b7bb"
+  },
+  "static/images/launch/canonmimic_demo_poster.jpg": {
+   "bytes": 22790,
+   "sha256": "9f645d13e9c2749466250c9792e10bd14cc93bc07744bc8fba3de9ed972d2378"
   },
   "static/images/posters/dance15.jpg": {
    "bytes": 38105,
@@ -315,6 +319,10 @@
   "static/paper/CanonMimic.pdf": {
    "bytes": 3540395,
    "sha256": "cfad0f2623beae8efe29325040236baaaa2abe1100a672177bf4dfa5d414249a"
+  },
+  "static/videos/launch/canonmimic_demo_web.mp4": {
+   "bytes": 6947335,
+   "sha256": "a5c245d31832482f92b10ace8600a09ec107d15a7a089435dc1ae8435d50e5ea"
   },
   "static/videos/s06/lineup7_dance_web.mp4": {
    "bytes": 3035943,
@@ -371,5 +379,5 @@
  },
  "launch_edits": "launch_patch_v1.py",
  "made_from_draft": "w06.html",
- "total_bytes": 274650728
+ "total_bytes": 281620864
 }
