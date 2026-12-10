@@ -1,0 +1,20 @@
+Design a humanoid robot and build it in MuJoCo. I will load it into a web page where a motion-tracking policy makes it dance and walk.
+
+1. Concept sheet. Generate an image of the robot standing with its arms down, from the front, three-quarter and side. If I attached a picture, use that.
+2. Detail plates. From the concept sheet, generate close-ups of the same robot that together cover the whole body, from head to hands and feet.
+3. Skeleton. Write `robot.xml` with simple shapes only, until it stands.
+4. Shells. Model every part in Blender with Python, with film-quality meshes and textures that match the images. The parts fit together and move freely at every joint.
+5. Refine. Render it next to the images, fix what differs, and repeat until it matches.
+6. Pack `robot.xml`, `meshes/` and `textures/` into `robot.zip`, the file I will load.
+
+The design is entirely yours, as long as it has two legs and two arms. The page only needs these conventions:
+- Metres, kilograms, radians. z is up, the robot faces +x, its left is +y. Every body has a realistic mass (`<inertial>`).
+- The pelvis is the root, with a free joint. Every other moving body has exactly one hinge, with a range and a position servo (`kp`, `kv`, `forcerange`). Name every body and joint.
+- Choose the joints freely, with at least one at each hip, knee, ankle, shoulder and elbow. The policy moves these, the waist and the wrists; any other joint stays still. Pitch turns about y, roll about x, yaw about z.
+- With all joints at zero it stands straight, arms hanging down, and its servos hold it there for 3 seconds.
+- Collision shapes are simple primitives in group 3, with a flat box under each foot. Everything drawn is an OBJ mesh in the frame of its body and does not collide; materials use `<layer>` textures (rgb, orm, normal).
+- Sites mark the pelvis and torso (`lm_pelvis`, `lm_torso`) and each hip, knee, foot, shoulder, elbow and hand (`lm_left_hip`, `lm_right_hip`, ...): at the joint, on the link below it.
+
+It moves best with legs of 0.45 to 1.1 m from hip to ankle, and leg and waist servos with `kp` about 10 per kg of total mass and `kv` 5% of `kp`; arms a fifth of that.
+
+My idea:

@@ -45,7 +45,7 @@
       sliders: ['family_kp', 'family_zeta', 'family_armature'], hint: 'Stiffness, damping and rotor inertia of all joints together.' }
   ];
   var CATS = [['dance', 'Dance', ['p01', 'p02', 'p03', 'p04', 'p05', 'p06', 'p07', 'p08', 'p09', 'm04', 'm05', 'm06', 'm07', 'm12', 'n06', 'n07', 'n08', 'n09', 'n10']],
-              ['act', 'Act it out', ['p10', 'p11', 'p12', 'p13', 'p14']], ['run', 'Walk and run', ['p15', 'm11', 'n01', 'n02', 'n03', 'n04', 'n05']],
+              ['act', 'Act it out', ['p10', 'p11', 'p12', 'p13', 'p14', 'x01', 'x02']], ['run', 'Walk and run', ['p15', 'm11', 'n01', 'n02', 'n03', 'n04', 'n05', 'x03']],
               ['warm', 'Warm-up', ['w01', 'w02', 'w03', 'w04', 'w05', 'w06', 'w07', 'w08']], ['gest', 'Gestures', ['g01', 'g02', 'g03', 'g04', 'g05', 'g06', 'g07', 'g08']],
               ['jump', 'Jump', ['m01', 'm02', 'm03', 'n11', 'n12', 'n13']]];   /* the kinds 'Floor' (m08 m09 n14 n15) and 'Ball' (m10 v01 v02) were taken off the page (owner, 2026-12-09): their motions are in HIDDEN */
   /* starting points: slider positions as a share of each slider's travel, everything else as on the real robot */
@@ -202,6 +202,12 @@
     while (T.robot.children.length) T.robot.remove(T.robot.children[0]);
     var geos = model.meshes.map(function (m) {
       var g = new THREE.BufferGeometry();
+      if (m.direct) {   /* a modelled robot's mesh, with its own normals and texture coordinates */
+        g.setAttribute('position', new THREE.BufferAttribute(m.direct.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(m.direct.nrm, 3));
+        if (m.direct.uv) g.setAttribute('uv', new THREE.BufferAttribute(m.direct.uv, 2));
+        g.setIndex(new THREE.BufferAttribute(m.direct.idx, 1));
+        return g;
+      }
       if (m.q) {   /* positions as int16 inside the mesh's bounding box, normals as int8 (split at creases when the data was built) */
         var q = Core.i16(m.q), pos = new Float32Array(q.length), k;
         for (k = 0; k < q.length; k++) pos[k] = m.lo[k % 3] + (q[k] + 32768) / 65535 * m.ext[k % 3];
@@ -219,7 +225,10 @@
       return g;
     });
     T.parts = model.geoms.map(function (ge) {
-      var mat = partMaterial(ge.rgba);
+      var mat = partMaterial(ge.rgba), sf = ge.surf || {};
+      if (sf.metal !== undefined) mat.metalness = sf.metal;
+      if (sf.rough !== undefined) mat.roughness = sf.rough;
+      if (sf.tex) texturedMaterial(mat, model, sf.tex, ge.rgba);
       var mesh = new THREE.Mesh(geos[ge.mesh], mat);
       mesh.matrixAutoUpdate = false;
       mesh.castShadow = true;
@@ -229,7 +238,7 @@
       T.robot.add(mesh);
       geos[ge.mesh].computeBoundingBox();
       var bb = geos[ge.mesh].boundingBox;
-      return { mesh: mesh, body: ge.body, local: local, geo0: geos[ge.mesh], own: null, pre: null, diag: bb.max.distanceTo(bb.min) };
+      return { mesh: mesh, body: ge.body, local: local, alpha: sf.alpha || 1, glow: sf.glow ? mat.color.clone().multiplyScalar(sf.glow) : null, geo0: geos[ge.mesh], own: null, pre: null, diag: bb.max.distanceTo(bb.min) };
     });
     T.skinSt = null; S.skinReady = false; S.shapeKey = null;
     /* the monitor's ghost: the reference pose, drawn with the same shapes in one translucent colour */
@@ -278,8 +287,8 @@
     if (!T.parts || !S.model) return;
     var part = partById(S.part), col = new THREE.Color(token('--hl') || '#ff8a3d').convertSRGBToLinear();
     T.parts.forEach(function (p) {
-      p.lit = part.regions.indexOf(S.model.bodies[p.body].region) >= 0;
-      p.mesh.material.emissive.copy(p.lit ? col : new THREE.Color(0, 0, 0));
+      p.lit = !p.glow && part.regions.indexOf(S.model.bodies[p.body].region) >= 0;
+      p.mesh.material.emissive.copy(p.lit ? col : p.glow || new THREE.Color(0, 0, 0));
     });
     S.hlT = 0; S.hlLast = -1;
   }
@@ -291,6 +300,23 @@
     else if (id !== 'mass' && S.autoMass) { setMassView(false); S.autoMass = false; }
     highlight();
     redraw();
+  }
+  /* the textures of a modelled robot: colour; occlusion, roughness and metal in one picture; normals */
+  function texturedMaterial(mat, model, name, rgba) {
+    var t = model.textures[name], own = model.texCache || (model.texCache = {});
+    var tex = function (role, srgb) {
+      if (!t[role]) return null;
+      if (own[name + role]) return own[name + role];
+      var x = own[name + role] = new THREE.Texture(), im = new Image(), u = URL.createObjectURL(new Blob([t[role]]));
+      im.onload = function () { x.image = im; x.needsUpdate = true; URL.revokeObjectURL(u); };
+      im.src = u; x.flipY = false; x.wrapS = x.wrapT = THREE.RepeatWrapping; x.anisotropy = 4; if (srgb) x.encoding = THREE.sRGBEncoding;
+      return x;
+    };
+    /* the page's rule for a bright part (partMaterial), texel by texel: no channel over 0.72, or a white shell would vanish against the pale stage */
+    mat.onBeforeCompile = function (sh) { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n float brightest = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)); float whiteness = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b)) / max(brightest, 1e-4), most = mix(0.68, 0.477, whiteness); if (brightest > most) diffuseColor.rgb *= most / brightest;'); };
+    if (t.rgb) { mat.map = tex('rgb', true); mat.emissiveMap = mat.map; mat.color.setRGB(rgba[0], rgba[1], rgba[2]).convertSRGBToLinear(); mat.clearcoat = 0; }
+    if (t.orm) { mat.roughnessMap = mat.metalnessMap = tex('orm'); mat.roughness = mat.metalness = 1; }
+    if (t.normal) { mat.normalMap = tex('normal'); mat.normalScale.set(1, 1); }
   }
   function partMaterial(c) {
     var r = c[0], g = c[1], b = c[2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), sat = mx > 0 ? (mx - mn) / mx : 0;
@@ -319,7 +345,7 @@
     $('massBtn').setAttribute('aria-pressed', on ? 'true' : 'false');
     $('massBtn').textContent = on ? 'Hide mass' : 'Show mass';
     if (!T.parts) return;
-    T.parts.forEach(function (p) { p.mesh.material.transparent = on; p.mesh.material.opacity = on ? 0.22 : 1; p.mesh.material.depthWrite = !on; p.mesh.castShadow = !on; });
+    T.parts.forEach(function (p) { var a = p.alpha || 1; p.mesh.material.transparent = on || a < 1; p.mesh.material.opacity = on ? 0.22 : a; p.mesh.material.depthWrite = !on && a === 1; p.mesh.castShadow = !on && a === 1; });
     T.balls.forEach(function (b) { b.mesh.visible = on; });
   }
   var tmpS = null;
@@ -726,8 +752,9 @@
     /* two small labels in the lower left corner of the stage, always the same two questions: what is shown (robot
        and body), and what kind of picture it is (live simulation, recorded simulation, or a shape preview) */
     var st = [], row = function (a) { return '<div class="srow">' + a.join('') + '</div>'; }, r1 = [], r2 = [], r3 = [];
-    r1.push('<span class="pill">' + S.base + '</span>');
-    if (real) r1.push('<span class="pill">Original robot</span>');
+    r1.push('<span class="pill">' + (agentOf(S.base) ? agentOf(S.base).label : S.base) + '</span>');
+    if (agentOf(S.base)) r1.push('<span class="pill">Designed by an AI agent</span>');
+    else if (real) r1.push('<span class="pill">Original robot</span>');
     else if (liveCan()) r1.push('<span class="pill good">Your body: runs live</span>');
     else if (!hasLive()) r3.push('<span class="pill warn">Changed body: shape preview only, live simulation is not prepared for this robot</span>');
     else r3.push('<span class="pill warn">Changed proportions: shape preview only on this robot</span>');
@@ -758,7 +785,8 @@
   /* Not offered for now (owner, 2026-12-08): the jumps. The retargeting that made the training references kept at
      least one foot on the floor, so the policy never saw a flight phase and does not leave the ground. */
   var HIDDEN = ['m01', 'm02', 'm03', 'n11', 'n12', 'n13', 'm08', 'm09', 'n14', 'n15', 'm10', 'v01', 'v02'];   /* jumps (not offered for now), then the former kinds Floor and Ball */
-  function motionsHere() { return S.cfg.motions.filter(function (m) { return HIDDEN.indexOf(m.id) < 0 && (!m.bases || m.bases.indexOf(S.base) >= 0 || (m.carry && geomLive())); }); }   /* m.carry: the robot whose reference is carried over to the others in the page */
+  function motionsHere() { return S.cfg.motions.filter(function (m) { return HIDDEN.indexOf(m.id) < 0 && (agentOf(S.base) || !m.bases || m.bases.indexOf(S.base) >= 0 || (m.carry && geomLive())); }); }   /* m.carry: the robot whose reference is carried over to the others in the page */
+  function agentOf(b) { return (S.cfg.agent && S.cfg.agent[b]) || null; }   /* a robot an AI agent designed: {label, carry} */
   function motionOf(id) { for (var i = 0; i < S.cfg.motions.length; i++) if (S.cfg.motions[i].id === id) return S.cfg.motions[i]; return null; }
   function resOf(id) { var r = S.cfg.results[S.base]; return (r && r[id]) || null; }
   function recOf(id) { return (S.roll && S.roll.clips[id]) || null; }
@@ -799,9 +827,16 @@
   }
 
   /* ---------------- controls ---------------- */
+  function drawChips() {
+    var chip = function (b) { return '<button class="chip" type="button" data-base="' + b + '" aria-pressed="' + (b === S.base ? 'true' : 'false') + '">' + (agentOf(b) ? agentOf(b).label : b) + '</button>'; };
+    $('bases').innerHTML = S.cfg.bases.filter(function (b) { return !agentOf(b); }).map(chip).join('');
+    $('agents').innerHTML = S.cfg.bases.filter(agentOf).map(chip).join('');
+    $('agentHead').hidden = !$('agents').innerHTML;
+  }
   function buildControls() {
-    $('bases').innerHTML = S.cfg.bases.map(function (b) { return '<button class="chip" type="button" data-base="' + b + '" aria-pressed="false">' + b + '</button>'; }).join('');
-    $('bases').addEventListener('click', function (e) { var b = e.target.getAttribute && e.target.getAttribute('data-base'); if (b) { $('basePop').hidden = true; $('baseBtn').setAttribute('aria-expanded', 'false'); selectBase(b, true); } });
+    drawChips();
+    robotFileControls();
+    $('basePop').addEventListener('click', function (e) { var b = e.target.getAttribute && e.target.getAttribute('data-base'); if (b) { $('basePop').hidden = true; $('baseBtn').setAttribute('aria-expanded', 'false'); selectBase(b, true); } });
     $('motions').addEventListener('click', function (e) {
       var el = e.target.closest ? e.target.closest('[data-motion]') : null;
       if (!el) return;
@@ -1126,6 +1161,7 @@
     loadLive().then(function () { return liveEngine(base); }).then(function (eng) {
       /* a motion this robot has no reference for: carried over from the robot that has it (retarget2.js) */
       var m = motionOf(S.motion);
+      if (m && !m.carry && agentOf(base)) m = { id: m.id, carry: agentOf(base).carry };
       if (S.base !== base || !m || !m.carry || m.carry === base || eng.clips.some(function (c) { return c.clip === m.id; })) return eng;
       if (Boot.shown) Boot.step('robot', 'on'); else liveNote('Retargeting this motion from ' + m.carry + ' to ' + base + ' ...');
       L.sources = L.sources || {};
@@ -1360,9 +1396,14 @@
     cam.target.x = S.rootScene[0]; cam.target.z = S.rootScene[2];
     setPlaying(true);
   }
+  function topOfRobot() {
+    var top = 0, v = new THREE.Vector3();
+    T.parts.forEach(function (p) { var b = p.geo0.boundingBox; for (var c = 0; c < 8; c++) top = Math.max(top, v.set(c & 1 ? b.max.x : b.min.x, c & 2 ? b.max.y : b.min.y, c & 4 ? b.max.z : b.min.z).applyMatrix4(p.mesh.matrix).z); });
+    return top;
+  }
   function selectBase(base, autoplay) {
     var ticket = ++S.loading;
-    Array.prototype.forEach.call($('bases').children, function (c) { c.setAttribute('aria-pressed', c.getAttribute('data-base') === base ? 'true' : 'false'); });
+    Array.prototype.forEach.call($('basePop').querySelectorAll('[data-base]'), function (c) { c.setAttribute('aria-pressed', c.getAttribute('data-base') === base ? 'true' : 'false'); });
     var p = S.cache[base] ? Promise.resolve(S.cache[base]) : Promise.all([getJSON('base_' + base + '.json'), getJSON('roll_' + base + '.json')]).then(function (a) {
       Object.keys(a[1].clips).forEach(function (k) { var c = a[1].clips[k]; c.rootArr = Core.f32(c.root); c.restArr = Core.i16(c.rest); c.root = null; c.rest = null; });
       S.cache[base] = a;
@@ -1371,10 +1412,11 @@
     return p.then(function (a) {
       if (ticket !== S.loading) return;
       S.base = base; S.model = a[0]; S.roll = a[1];
+      document.body.classList.toggle('agent', !!agentOf(base));
       if (!motionsHere().some(function (m) { return m.id === S.motion; })) S.motion = S.cfg.motions[4].id;
       S.t0 = Core.targets(S.cfg.base_coords[base], S.cfg.laws);
       buildRobot(S.model);
-      $('baseName').textContent = base;
+      $('baseName').textContent = agentOf(base) ? agentOf(base).label : base;
       resetBody();
       drawMotions();
       S.mode = 'preview';
@@ -1382,10 +1424,101 @@
       drawPreview();
       selectPart(S.part || 'legs');
       S.realRoot = S.rootScene[1];   /* the real robot stands here: the camera is set from it */
+      if (agentOf(base)) S.realRoot = Math.max(S.realRoot, topOfRobot() / 1.74);   /* 1.74: g1's height over its hips' */
       cam.target.set(S.rootScene[0], 1.2 * S.realRoot, S.rootScene[2]); cam.jump = true;
       if (autoplay && !reduce) startTrack(); else toPreview();
       if (SOFT && !S.softDone && S.live.index && S.liveReady !== base) { hideReadyChip(); autoLive(S.live.index); }   /* this robot's own file, before live */
     }).catch(function (e) { fail('Could not load robot ' + base + ': ' + e.message); });
+  }
+
+  /* ---------------- a robot of the visitor's own: one MJCF text file, checked and converted in this tab (robotfile.js) ---------------- */
+  function copyText(text, btn) {
+    var old = btn.textContent, shown = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = old; }, 1600); };
+    var byHand = function () {
+      var c = document.createElement('textarea'), ok = false; c.value = text; c.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(c); c.select();   /* plain http: no clipboard API, but a click may still copy */
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(c); if (ok) return shown();
+      var t = $('fileText'); t.value = text; t.hidden = false; $('filePanel').hidden = false; t.focus(); t.select(); };   /* no clipboard access: the text, selected, to copy by hand */
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(shown, byHand); else byHand();
+  }
+  function showFileResult(name, out) {
+    var list = function (id, a) { var e = $(id); e.innerHTML = a.map(function () { return '<li></li>'; }).join(''); Array.prototype.forEach.call(e.children, function (li, i) { li.textContent = a[i]; }); };
+    $('fileTitle').textContent = name + (out.ok ? ' passed the check' : ': ' + out.errors.length + (out.errors.length === 1 ? ' thing' : ' things') + ' to fix before it can run');
+    list('fileMsgs', out.errors); list('fileNotes', out.notes);
+    $('fileNoteBox').hidden = !out.notes.length; $('fileNoteBox').open = false; $('fileNoteHead').textContent = out.notes.length + (out.notes.length === 1 ? ' note' : ' notes');
+    S.fileText = 'Check of ' + name + ' by the Build-your-own-robot page: ' + (out.ok ? 'passed' : 'not passed') + '\n' + (out.errors.map(function (e) { return 'ERROR ' + e; }).concat(out.notes.map(function (n) { return 'NOTE ' + n; })).join('\n') || 'No messages.');
+    $('fileText').hidden = true; $('fileCopy').hidden = $('fileAgain').hidden = out.ok; $('filePanel').hidden = false;
+    if (!out.ok) $('filePanel').scrollIntoView({ block: 'nearest' });   /* on a phone the panel is under the 3D view */
+    clearTimeout(S.fileTimer);
+    if (out.ok) S.fileTimer = setTimeout(function () { if (!$('fileNoteBox').open && $('fileText').hidden) $('filePanel').hidden = true; }, 6000);   /* a pass needs no answer: out of the robot's way, unless its notes are being read */
+  }
+  /* what was given: one robot.xml, the zip of a modelled robot (robot.xml, robot_meta.json, meshes/, textures/), or that folder dropped on the page */
+  function readGiven(mod, given, ref, opt) {
+    if (typeof given === 'string') return Promise.resolve(mod.readRobot(S.live.mods.mujoco, given, ref, opt));
+    return Promise.resolve(given instanceof Map ? given : mod.unzip(given)).then(function (files) { return mod.readFolder(S.live.mods.mujoco, files, ref, opt); });
+  }
+  function dropped(dt) {
+    var e = dt.items && dt.items[0] && dt.items[0].webkitGetAsEntry && dt.items[0].webkitGetAsEntry(), files = new Map();
+    if (!e || !e.isDirectory) return null;
+    var walk = function (d, at) {
+      return new Promise(function (ok, no) { var r = d.createReader(), all = [], more = function () { r.readEntries(function (a) { if (!a.length) ok(all); else { all = all.concat(Array.from(a)); more(); } }, no); }; more(); })
+        .then(function (a) { return Promise.all(a.map(function (c) {
+          if (c.isDirectory) return /^(ref|meshes|textures|assets|[^.]*)$/.test(c.name) ? walk(c, at + c.name + '/') : null;
+          if (!/\.(xml|json|obj|stl|msh|png|jpe?g)$/i.test(c.name)) return null;
+          return new Promise(function (ok, no) { c.file(ok, no); }).then(function (f) { return f.arrayBuffer(); }).then(function (b) { files.set(at + c.name, new Uint8Array(b)); });
+        })); });
+    };
+    return walk(e, '').then(function () { return { name: e.name, files: files }; });
+  }
+  function loadRobotFile(text, name) {
+    var L = S.live, id = 'yours';
+    if (!L.index) { fail('The files of the live simulation did not load.'); return Promise.resolve(false); }
+    $('basePop').hidden = true; $('baseBtn').setAttribute('aria-expanded', 'false'); $('ownPop').hidden = true; $('ownBtn').setAttribute('aria-expanded', 'false');
+    toPreview();
+    return loadLive().then(function () {
+      Boot.step('robot', 'on');
+      return Promise.all([import(new URL('robotfile.js', document.baseURI).href), L.refFile || (L.refFile = getJSON('live_g1.json'))]);
+    }).then(function (a) {
+      var ref = a[1];
+      return new Promise(function (go) { setTimeout(go, 30); }).then(function () { return readGiven(a[0], text, ref, { id: id, cfg: S.cfg }); }).then(function (out) { return [ref, out]; });
+    }).then(function (a) {
+      var ref = a[0], out = a[1];
+      showFileResult(name, out);
+      if (!out.ok) return Boot.done().then(function () { return false; });
+      /* the observation graph is the reference robot's: its tables are filled for this robot */
+      if (!L.refFront) { var s = atob(ref.frontend_onnx_b64), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); L.refFront = L.mods.ort.InferenceSession.create(u, L.mods.opt); }
+      return L.refFront.then(function (fe) {
+        L.engines[id] = new L.mods.Live(L.mods.mujoco, L.mods.ort, out.live, L.mods.policy, fe);
+        S.cache[id] = [out.base, { base: id, set: 'none', body: 'real', fps: 50, q_scale: 5000, clips: {} }];
+        if (S.cfg.bases.indexOf(id) < 0) { S.cfg.bases.push(id); L.index.bodies.push(id); L.index.geometry.push(id); }
+        S.cfg.base_coords[id] = out.coords;   /* where the sliders stand for this robot */
+        S.cfg.agent = S.cfg.agent || {};
+        S.cfg.agent[id] = { label: (out.title || name.replace(/\.[A-Za-z0-9]+$/, '')).replace(/[^\w .-]/g, '').slice(0, 24) || 'yours', carry: 'g1' };
+        drawChips();
+        return selectBase(id, true).then(function () { return true; });
+      });
+    }).catch(function (e) { Boot.hide(); fail('Could not read the robot file: ' + ((e && e.message) || e)); return false; });
+  }
+  function robotFileControls() {
+    var take = function (f) { if (f) (/\.zip$/i.test(f.name) ? f.arrayBuffer() : f.text()).then(function (t) { loadRobotFile(t, f.name); }); };
+    [$('fileBtn'), $('fileAgain')].forEach(function (b) { b.addEventListener('click', function () { $('fileIn').click(); }); });
+    $('baseBtn').addEventListener('click', function () { $('filePanel').hidden = true; });   /* the menu opens over the same corner */
+    var pop = $('ownPop'), own = $('ownBtn'), open = function (on) {
+      pop.hidden = !on; own.setAttribute('aria-expanded', on ? 'true' : 'false'); if (!on) return;
+      $('filePanel').hidden = true; pop.style.left = Math.max(16, Math.min(own.getBoundingClientRect().left, window.innerWidth - pop.offsetWidth - 16)) + 'px';
+    };
+    own.addEventListener('click', function () { open(pop.hidden); });
+    document.addEventListener('pointerdown', function (e) { if (!pop.hidden && !pop.contains(e.target) && !own.contains(e.target)) open(false); });
+    $('fileIn').addEventListener('change', function () { var f = this.files[0]; this.value = ''; take(f); });
+    [['promptBtn', 'robot_prompt.txt'], ['promptFullBtn', 'robot_prompt_detailed.txt']].forEach(function (p) {
+      $(p[0]).addEventListener('click', function () {
+        fetch(p[1]).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(function (t) { copyText(t, $(p[0])); }).catch(function (e) { fail('Could not load the prompt: ' + e.message); });
+      });
+    });
+    $('fileCopy').addEventListener('click', function () { copyText(S.fileText || '', $('fileCopy')); });
+    $('fileClose').addEventListener('click', function () { $('filePanel').hidden = true; });
+    window.addEventListener('dragover', function (e) { e.preventDefault(); });
+    window.addEventListener('drop', function (e) { e.preventDefault(); var d = e.dataTransfer, folder = d && dropped(d); if (folder) folder.then(function (r) { loadRobotFile(r.files, r.name); }, function (x) { fail('Could not read the folder: ' + ((x && x.message) || x)); }); else take(d && d.files[0]); });
   }
 
   /* ---------------- loop ---------------- */
@@ -1447,6 +1580,8 @@
   /* For recording the live simulation frame by frame (scripts/demo_v1/record_live_v1.mjs): whole control steps on
      request, with the clock out of the loop, so a slow renderer still gives an evenly timed clip. */
   window.demoHook = {
+    loadRobot: function (text, name) { return loadRobotFile(text, name || 'robot.xml'); },
+    fileResult: function () { return S.fileText || null; },
     state: function () {
       var e = S.live.engine;
       return { mode: S.mode, base: S.base, motion: S.motion, playing: S.playing, busy: S.live.busy, pending: !!S.live.pendingBody,
@@ -1778,7 +1913,7 @@
     /* The page offers 8 of the 15 training robots (owner, 2026-12-09). The other robots' data files are still served;
        ?bases=all shows all 15. */
     var SHOWN = ['g1', 'elf3', 'rp1', 'pm01', 't1_29v2', 'z1', 'x2v2', 'n1'];
-    if (!/[?&]bases=all/.test(location.search)) cfg.bases = cfg.bases.filter(function (b) { return SHOWN.indexOf(b) >= 0; });
+    if (!/[?&]bases=all/.test(location.search)) cfg.bases = cfg.bases.filter(function (b) { return SHOWN.indexOf(b) >= 0 || (cfg.agent && cfg.agent[b]); });
     S.cfg = cfg;
     /* the motion playing when the page opens: Hip-hop slides (owner, 2026-12-09 evening, via chat project-page: a
        default motion; chosen by test byor_motion_test_v1 v1, the only candidate of five that passed on all 8 robots x 6

@@ -1,0 +1,15 @@
+Design a humanoid robot and write it as one self-contained MuJoCo file, `robot.xml`. I will load it into a web page where a motion-tracking policy makes it dance and walk.
+
+Make it look designed: start from a clear idea, give it a distinctive silhouette and colours, and build it from shaped, detailed parts. Render it, look at it, and improve it until it is good.
+
+The design is entirely yours, as long as it has two legs and two arms. The page only needs these conventions:
+- Metres, kilograms, radians. z is up, the robot faces +x, its left is +y. Every body has a realistic mass (`<inertial>`).
+- The pelvis is the root, with a free joint. Every other moving body has exactly one hinge, with a range and a position servo (`kp`, `kv`, `forcerange`). Name every body and joint.
+- Choose the joints freely, with at least one at each hip, knee, ankle, shoulder and elbow. The policy moves these, the waist and the wrists; any other joint stays still. Pitch turns about y, roll about x, yaw about z.
+- With all joints at zero it stands straight, arms hanging down, and its servos hold it there for 3 seconds.
+- Collision shapes are simple primitives in group 3, with a flat box under each foot. Everything drawn does not collide; meshes are written into the file.
+- Sites mark the pelvis and torso (`lm_pelvis`, `lm_torso`) and each hip, knee, foot, shoulder, elbow and hand (`lm_left_hip`, `lm_right_hip`, ...): at the joint, on the link below it.
+
+It moves best with legs of 0.45 to 1.1 m from hip to ankle, and leg and waist servos with `kp` about 10 per kg of total mass and `kv` 5% of `kp`; arms a fifth of that.
+
+My idea:
