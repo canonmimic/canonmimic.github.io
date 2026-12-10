@@ -321,8 +321,8 @@
    "sha256": "cfad0f2623beae8efe29325040236baaaa2abe1100a672177bf4dfa5d414249a"
   },
   "static/videos/launch/canonmimic_demo_v6_web.mp4": {
-   "bytes": 11870571,
-   "sha256": "f2be794b4e57dc222e963a8e85de26c52218f925883ba3e26de5bf4c56f6ea32"
+   "bytes": 11875571,
+   "sha256": "1d80ee189d54ff0c072f2100f9649607cdf7cad0be87f5b9335ac0f7ee9e3ce2"
   },
   "static/videos/launch/canonmimic_demo_web.mp4": {
    "bytes": 6947335,
@@ -383,5 +383,5 @@
  },
  "launch_edits": "launch_patch_v1.py",
  "made_from_draft": "w06.html",
- "total_bytes": 293493696
+ "total_bytes": 293498696
 }
