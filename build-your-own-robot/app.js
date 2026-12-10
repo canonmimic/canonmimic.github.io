@@ -5,10 +5,23 @@
   var S = { cfg: null, base: null, model: null, roll: null, coords: null, t0: null, motion: null, mode: 'preview',
             frame: 0, playing: false, speed: 1, showMass: false, cache: {}, hold: 0, acc: 0, last: 0, loading: 0,
             live: { index: null, mods: null, engines: {}, engine: null, loading: false, busy: false, acc: 0, hold: 0, buf: [], alpha: 0 },
-            smooth: !/[?&]smooth=0/.test(location.search), avoid: !/[?&]avoid=0/.test(location.search), heavy: /[?&]heavy=2/.test(location.search) ? 2 : /[?&]heavy=1/.test(location.search) ? 1 : 0, heavyHeld: 0 };   /* smooth: poses between two simulation steps are interpolated for the screen */
+            smooth: !/[?&]smooth=0/.test(location.search), avoid: !/[?&]avoid=0/.test(location.search), heavy: /[?&]heavy=2/.test(location.search) ? 2 : /[?&]heavy=0/.test(location.search) ? 0 : 1, heavyHeld: 0 };   /* smooth: poses between two simulation steps are interpolated for the screen */
   var T = {};                       /* three.js objects */
   var cam = { az: 0.7, el: 0.18, dist: 4.2, zoom: 1, target: null, drag: null };
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* SOFT: the quiet way into live simulation (tried on a separate page, made the default on the owner's yes, 2026-12-09
+     12:4x EST: "就这样挺不错的"): the recording plays with no loading veil, a small chip on the stage shows the download,
+     then counts down to the end of the recording with a Start now button; live simulation starts there (or at the next
+     motion picked) with a one-line notice, and a small standing label says "Live simulation in your browser". The
+     earlier way, a veil over the stage while loading and an immediate switch, is kept (owner: "原本的这个方案你保留"):
+     ?load=veil, or window.BYOR_LOAD = 'veil' before app.js. */
+  var SOFT = !(window.BYOR_LOAD === 'veil' || /[?&]load=veil/.test(location.search));
+  /* SPLIT: one viewer and one editor (owner's collaborator, 2026-12-09: "两个窗口 一个viewer一个editor……一个调model
+     一个调motion"). The viewer is the 3D view, a status line and the playback bar, with nothing over the robot; the
+     editor has two tabs, Body (robot, recipe, body parts and sliders) and Motion (kind, motion, display options). On a
+     phone the viewer and the tab bar stay at the top of the screen and the tab's controls scroll below them. Trial:
+     window.BYOR_LAYOUT = 'split' or ?layout=split; ?layout=classic the earlier layout. */
+  var SPLIT = !/[?&]layout=classic/.test(location.search) && (window.BYOR_LAYOUT === 'split' || /[?&]layout=split/.test(location.search));
   /* The body is edited part by part, as in a game's character creator: a part has its sliders, the links it lights up
      on the robot, and where the camera looks while it is open (fy: height as a share of the root's, dist in metres).
      A slider that no part lists goes to the part named for its group, so a new slider still shows. */
@@ -162,7 +175,7 @@
     T.camera.aspect = w / h;
     /* the robot stands in the middle of the free area between the panels, not of the window */
     var side = document.querySelector('.side'), rail = $('parts'), wide = window.innerWidth > 900;
-    var ox = wide && side && rail ? Math.round((side.offsetWidth - rail.offsetWidth) / 2) : 0, oy = wide ? 34 : 0;
+    var ox = wide && side && rail && !SPLIT ? Math.round((side.offsetWidth - rail.offsetWidth) / 2) : 0, oy = wide && !SPLIT ? 34 : 0;
     if (ox || oy) T.camera.setViewOffset(w, h, ox, oy, w, h); else T.camera.clearViewOffset();
     T.camera.updateProjectionMatrix();
   }
@@ -628,11 +641,15 @@
      body stays inside the range the training bodies were drawn from. The hip and knee torque limits follow the
      generator's law, which raises them with the body weight (S.heavy === 1), or are held where they were, so that
      the added mass is not added strength and the torque per weight goes down (S.heavy === 2). S.heavyHeld: how
-     many of these numbers met an end of their range. */
+     many of these numbers met an end of their range; when one does, the torso and feet (or the torque limits) do not
+     stay exactly as said here (review v40: Hulk on T1 gets a torso 0.64 times as heavy, "same motors" on N1 a hip
+     limit 1.12 times as high). A Random body (S.randRef, the draw) already has masses drawn the way the training
+     bodies were: only thickness changed after the draw adds mass, measured from the draw (review v40: the law on top
+     of the draw gave total masses 0.75 to 1.36 times the drawn ones). */
   function bodyCoords() {
     S.heavyHeld = 0;
     if (!S.heavy) return S.coords;
-    var c = Object.assign({}, S.coords), b = S.cfg.base_coords[S.base], by = {}, t = Core.targets(S.coords, S.cfg.laws);
+    var c = Object.assign({}, S.coords), b = S.randRef || S.cfg.base_coords[S.base], by = {}, t = Core.targets(S.coords, S.cfg.laws);
     S.cfg.sliders.forEach(function (x) { by[x.id] = x; });
     var hold = function (id, v) { var r = sliderRange(by[id]), u = Math.max(r.lo, Math.min(r.hi, v)); if (u !== v) S.heavyHeld++; return u; };
     var T = t.group_mass.torso, sum = 0, moved = false;
@@ -642,7 +659,7 @@
     });
     if (!moved) return S.coords;
     ['thigh', 'shank', 'foot', 'upper_arm', 'forearm_hand'].forEach(function (k) { sum += Math.exp(c['log_share_' + k]); });
-    c.res_mass = hold('res_mass', S.coords.res_mass + Math.log(T * (1 + 2 * sum) / t.mass));   /* the torso and the feet keep their mass */
+    c.res_mass = hold('res_mass', S.coords.res_mass + Math.log(T * (1 + 2 * sum) / t.mass));   /* the torso and the feet keep their mass, unless the total meets an end of its range */
     var up = S.cfg.laws.torque_hip.b * (c.res_mass - S.coords.res_mass), uk = S.cfg.laws.torque_knee.b * (c.res_mass - S.coords.res_mass);
     if (S.heavy === 2 || S.heavy === 'hold') { c.res_torque_hip = hold('res_torque_hip', S.coords.res_torque_hip - up); c.res_torque_knee = hold('res_torque_knee', S.coords.res_torque_knee - uk); }
     return c;
@@ -703,13 +720,14 @@
       r2.push('<span class="pill rec">Recorded simulation, 50 Hz</span>');
       r2.push('<span class="pill ' + (res[0] ? 'good' : 'bad') + '">Tracking: ' + (res[0] ? 'pass' : 'fail') + '</span>');
     } else if (S.mode === 'live' && !S.live.editing) {
-      r2.push('<span class="pill sim">Live: simulated in this tab</span>');
+      r2.push('<span class="pill sim" id="livePill">Live: simulated in this tab</span>');
       r3.push('<span class="pill" id="liveHud">starting</span>');
     } else {
       r2.push('<span class="pill pre">Shape preview' + (S.mode === 'live' ? ': let go to simulate' : ': not simulated') + '</span>');
     }
     st.push(row(r1), row(r2)); if (r3.length) st.push(row(r3));
     $('status').innerHTML = st.join('');
+    liveBadge();
   }
   function readoutBase(s) {
     var keep = S.coords;
@@ -772,7 +790,9 @@
       if (!el) return;
       S.motion = el.getAttribute('data-motion');
       drawMotions();
-      if (S.mode === 'live') startLive(); else startTrack();
+      if (S.mode === 'live') startLive();
+      else if (SOFT && S.liveReady === S.base && !S.softDone) softGo();
+      else startTrack();
     });
     /* which part a slider belongs to */
     S.partOf = {};
@@ -799,7 +819,7 @@
     $('presets').addEventListener('click', function (e) {
       var k = e.target.getAttribute && e.target.getAttribute('data-preset'), set = k && PRESETS[k];
       if (!set) return;
-      S.coords = Object.assign({}, S.cfg.base_coords[S.base]);
+      S.coords = Object.assign({}, S.cfg.base_coords[S.base]); S.randRef = null;
       S.cfg.sliders.forEach(function (sl) { if (set[sl.id] !== undefined) { var r = sliderRange(sl); S.coords[sl.id] = r.lo + set[sl.id] * (r.hi - r.lo); } });
       syncSliders(); bodyChanged();
     });
@@ -833,6 +853,7 @@
     $('randomBtn').addEventListener('click', function () {
       var c = randomCoords();
       S.cfg.sliders.forEach(function (s) { var r = sliderRange(s); S.coords[s.id] = Math.max(r.lo, Math.min(r.hi, c[s.id])); });
+      S.randRef = Object.assign({}, S.coords);   /* Thick = heavy measures thickness from this draw (bodyCoords) */
       syncSliders();
       if (S.mode === 'live' && liveCan()) liveEdit(0); else toPreview();
     });
@@ -844,15 +865,27 @@
     setAvoid(S.avoid);
     var setHeavy = function (v) { S.heavy = v; $('heavyBtn').textContent = 'Thick = heavy: ' + ['off', 'on', 'on, same motors'][v]; $('heavyBtn').setAttribute('aria-pressed', v ? 'true' : 'false'); };
     setHeavy(S.heavy);
-    $('heavyBtn').addEventListener('click', function () { setHeavy((S.heavy + 1) % 3); refreshBody(); if (!isReal()) bodyChanged(); });
+    /* on -> off -> on, same motors -> on: from the default (on) one click turns it off (review v40: off took two clicks
+       through the hardest body) */
+    $('heavyBtn').addEventListener('click', function () { setHeavy([2, 0, 1][S.heavy]); refreshBody(); if (!isReal()) bodyChanged(); });
     $('avoidBtn').addEventListener('click', function () { setAvoid(!S.avoid); if (S.mode === 'live' && S.live.engine && !isReal()) liveEdit(0); });
     $('smoothBtn').addEventListener('click', function () { setSmooth(!S.smooth); if (S.mode === 'live' && S.live.engine && !S.live.busy && !S.live.editing) drawLive(); });
     if (/[?&]monitor=1/.test(location.search)) setMonitor(true);
     $('trackBtn').addEventListener('click', startTrack);
-    $('liveBtn').addEventListener('click', startLive);
+    $('liveBtn').addEventListener('click', function () {
+      if (SOFT && !S.softDone) {
+        if (!S.model) { S.wantLive = true; return; }   /* the first robot is not in yet: its preload starts live (autoLive) */
+        if (S.live.loading) { wantLive(); return; }
+        if (S.liveReady === S.base) { softGo(); return; }
+        S.softDone = true;   /* no preload ran (reduced motion, data saver, ?live=0): the ordinary start */
+      }
+      startLive();
+    });
+    $('loadChipGo').addEventListener('click', softGo);
+    document.addEventListener('visibilitychange', function () { S.live.rStale = true; });   /* a hidden tab draws no frames */
     $('noticeReset').addEventListener('click', function () { resetBody(); startTrack(); });
     $('playBtn').addEventListener('click', function () { if (S.mode !== 'track' && S.mode !== 'live') { startTrack(); return; } setPlaying(!S.playing); });
-    $('speedBtn').addEventListener('click', function () { S.speed = S.speed === 1 ? 0.5 : (S.speed === 0.5 ? 0.25 : 1); $('speedBtn').textContent = S.speed + 'x'; });
+    $('speedBtn').addEventListener('click', function () { S.speed = S.speed === 1 ? 0.5 : (S.speed === 0.5 ? 0.25 : 1); $('speedBtn').textContent = S.speed + 'x'; S.live.rStale = true; });   /* rStale: a window across two speeds read wrong (review v6, B4) */
     $('scrub').addEventListener('input', function (e) { if (S.mode !== 'track') { if (S.mode === 'live') drawLive(); return; } S.frame = Number(e.target.value); setPlaying(false); drawFrame(); });
     document.addEventListener('keydown', function (e) {
       if (e.code === 'Space' && e.target.tagName !== 'BUTTON' && e.target.tagName !== 'INPUT') { e.preventDefault(); if (S.mode === 'track' || S.mode === 'live') setPlaying(!S.playing); else startTrack(); }
@@ -912,7 +945,7 @@
     });
   }
   function resetBody() {
-    S.coords = Object.assign({}, S.cfg.base_coords[S.base]);
+    S.coords = Object.assign({}, S.cfg.base_coords[S.base]); S.randRef = null;
     syncSliders();
   }
   function setPlaying(on) {
@@ -963,6 +996,7 @@
   var Boot = {
     t0: 0, shown: false,
     show: function () {
+      if (SOFT) { this.t0 = Date.now(); this.shown = true; $('loadChip').hidden = false; this.progress(0, 0); placeBanners(); return; }
       var e = $('boot'); this.t0 = Date.now(); this.shown = true;
       e.hidden = false; e.classList.remove('out'); e.classList.remove('ready');
       $('bootTitle').textContent = 'Loading the simulator';
@@ -971,6 +1005,7 @@
     },
     step: function (key, state, detail) {
       if (!this.shown) return;
+      if (SOFT) { if (key === 'robot' && state === 'on') $('loadChipText').textContent = 'Loading the robot for live simulation' + (S.wantLive ? ' \u00b7 starts when loaded' : ''); return; }
       var li = $('bootSteps').querySelector('[data-step="' + key + '"]');
       if (!li) return;
       li.className = state;
@@ -979,6 +1014,13 @@
     progress: function (frac, mb) {
       if (!this.shown) return;
       frac = Math.max(0, Math.min(1, frac));
+      if (SOFT) {
+        $('loadChipBar').style.width = (100 * frac).toFixed(1) + '%';
+        S.loadPct = Math.round(100 * frac);
+        /* percent only: the MB total of live_index.json leaves out the robot's own file (7 to 11 MB) */
+        $('loadChipText').textContent = 'Loading live simulation \u00b7 ' + Math.round(100 * frac) + ' %' + (S.wantLive ? ' \u00b7 starts when loaded' : '');
+        return;
+      }
       $('bootProg').style.width = (100 * frac).toFixed(1) + '%';
       $('bootPct').textContent = Math.round(100 * frac);
       if (mb !== undefined) $('bootMb').textContent = fmt(mb, 0) + ' MB';
@@ -987,6 +1029,7 @@
     done: function () {
       var self = this, e = $('boot');
       if (!self.shown) return Promise.resolve();
+      if (SOFT) { self.shown = false; $('loadChip').hidden = true; return Promise.resolve(); }
       self.progress(1);
       return new Promise(function (res) {
         setTimeout(function () {
@@ -995,7 +1038,7 @@
         }, Math.max(0, 1600 - (Date.now() - self.t0)));
       });
     },
-    hide: function () { this.shown = false; $('boot').hidden = true; }
+    hide: function () { this.shown = false; $('boot').hidden = true; $('loadChip').hidden = true; }
   };
   function loadLive() {
     var L = S.live, F = L.index.files;
@@ -1048,32 +1091,22 @@
   }
   function startLive() {
     var L = S.live;
-    if (!S.model || L.loading) return;
+    if (!S.model || L.loading) { S.toastOnLive = false; return; }
     if (L.busy) { setTimeout(startLive, 30); return; }
     if (!L.index || L.index.bodies.indexOf(S.base) < 0) {
+      S.toastOnLive = false;
       showNotice('Live simulation in the browser is prepared for ' + (L.index ? L.index.bodies.join(', ') : 'no robot') + ' so far. For ' + S.base + ' the recording is available.');
       return;
     }
     if (!liveCan()) {
+      S.toastOnLive = false;
       showNotice('On ' + S.base + ' live simulation follows the mass and motor sliders only. Reset the geometry sliders to run live.');
       return;
     }
     $('notice').hidden = true;
     L.loading = true; L.editing = false; L.pendingBody = false;   /* the body as it is now is applied below */
     var base = S.base;
-    loadLive().then(function () {
-      if (L.engines[base]) return L.engines[base];
-      if (Boot.shown) Boot.step('robot', 'on'); else liveNote('Loading the robot and its reference motions ...');
-      return getJSON('live_' + base + '.json').then(function (j) {
-        /* the observation and goal computation is a small graph of its own per robot, shipped inside the robot's file */
-        var s = atob(j.frontend_onnx_b64), u = new Uint8Array(s.length);
-        for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
-        j.frontend_onnx_b64 = null;
-        return L.mods.ort.InferenceSession.create(u, L.mods.opt).then(function (fe) {
-          return (L.engines[base] = new L.mods.Live(L.mods.mujoco, L.mods.ort, j, L.mods.policy, fe));
-        });
-      });
-    }).then(function (eng) {
+    loadLive().then(function () { return liveEngine(base); }).then(function (eng) {
       /* a motion this robot has no reference for: carried over from the robot that has it (retarget2.js) */
       var m = motionOf(S.motion);
       if (S.base !== base || !m || !m.carry || m.carry === base || eng.clips.some(function (c) { return c.clip === m.id; })) return eng;
@@ -1091,7 +1124,7 @@
       if (S.base !== base) return;
       var ci = -1;
       eng.clips.forEach(function (c, i) { if (c.clip === S.motion) ci = i; });
-      if (ci < 0) { showNotice('This motion has no reference prepared for live simulation on ' + base + '.'); return; }
+      if (ci < 0) { S.toastOnLive = false; showNotice('This motion has no reference prepared for live simulation on ' + base + '.'); return; }
       L.engine = eng; eng.setClip(ci);
       applyLiveBody();
       eng.ms = { frontend: 0, policy: 0, physics: 0, n: 0 };
@@ -1099,7 +1132,100 @@
       refreshBody(); drawLive();
       cam.target.x = S.rootScene[0]; cam.target.z = S.rootScene[2];
       setPlaying(true);
+      L.rClear = true;   /* the speed read-out: a new robot or body, the old figure goes */
+      if (S.toastOnLive) { S.toastOnLive = false; toast('Now simulating live in your browser'); }   /* only once live really runs (review v6, B3/R5) */
+    }).catch(function (e) { S.toastOnLive = false; L.loading = false; liveNote(''); Boot.hide(); fail('Live simulation could not start: ' + (e && e.message ? e.message : e)); });
+  }
+  /* the simulator of one robot, made once and kept */
+  function liveEngine(base) {
+    var L = S.live;
+    if (L.engines[base]) return Promise.resolve(L.engines[base]);
+    if (Boot.shown) Boot.step('robot', 'on'); else liveNote('Loading the robot and its reference motions ...');
+    return getJSON('live_' + base + '.json').then(function (j) {
+      /* the observation and goal computation is a small graph of its own per robot, shipped inside the robot's file */
+      var s = atob(j.frontend_onnx_b64), u = new Uint8Array(s.length);
+      for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+      j.frontend_onnx_b64 = null;
+      return L.mods.ort.InferenceSession.create(u, L.mods.opt).then(function (fe) {
+        return (L.engines[base] = new L.mods.Live(L.mods.mujoco, L.mods.ort, j, L.mods.policy, fe));
+      });
+    });
+  }
+  /* SOFT: download and start the simulator of the robot shown while its recording plays; switch later (softGo).
+     S.liveReady names the robot whose simulator is in: a robot switched during the download or the countdown gets its
+     own file loaded next (review v6, B3), and the chip never says "ready" for a robot whose file is not in. */
+  function softPreload() {
+    var L = S.live, base = S.base;
+    if (L.loading || S.softDone || !base || !liveCan()) return;
+    L.loading = true;
+    if (L.mods) Boot.show();   /* the libraries are in: the chip shows the robot's own file */
+    loadLive().then(function () { return liveEngine(base); }).then(function () {
+      L.loading = false; liveNote('');
+      return Boot.done();
+    }).then(function () {
+      if (S.softDone) return;
+      if (S.base !== base) { softPreload(); return; }   /* switched meanwhile: that robot next */
+      S.liveReady = base;
+      /* go now if the visitor asked for live (Launch, a motion without a recording) or changed the body (the page shows
+         its shape standing); otherwise the chip stays, says when the switch comes and offers to start now (owner,
+         2026-12-09: after loading nothing on screen said that live simulation was coming). A paused recording waits. */
+      if (S.wantLive || S.mode !== 'track') softGo(); else readyChip();
     }).catch(function (e) { L.loading = false; liveNote(''); Boot.hide(); fail('Live simulation could not start: ' + (e && e.message ? e.message : e)); });
+  }
+  function hideReadyChip() { var c = $('loadChip'); if (!c.classList.contains('ready')) return; c.hidden = true; c.classList.remove('ready'); $('loadChipGo').hidden = true; }
+  /* the visitor asked for live while it loads: said on the chip, not in a notice over it */
+  function wantLive() { S.wantLive = true; var t = $('loadChipText'); if (!$('loadChip').hidden && !/starts when loaded/.test(t.textContent)) t.textContent += ' \u00b7 starts when loaded'; }
+  function readyChip() {
+    var c = $('loadChip'); c.classList.add('ready'); c.hidden = false; $('loadChipGo').hidden = false; S.readyLeft = undefined; readyTick(); placeBanners();
+  }
+  function readyTick() {   /* from tick() while the chip waits: seconds until the recording's end starts live simulation */
+    if (!S.liveReady || S.softDone || $('loadChip').hidden || !$('loadChip').classList.contains('ready')) return;
+    if (S.liveReady !== S.base) return;
+    if (S.mode !== 'track') { softGo(); return; }   /* body changed during the countdown: live now, as after the download */
+    var clip = recOf(S.motion), left = null;
+    if (Tour.on) { if (S.readyLeft !== 'tour') { S.readyLeft = 'tour'; $('loadChipText').textContent = 'Live simulation ready'; } return; }
+    if (S.mode === 'track' && S.playing && clip) left = Math.max(0, Math.ceil((clip.n - 1 - S.frame) / S.roll.fps / S.speed + 1 - S.hold));
+    if (left === S.readyLeft) return;
+    S.readyLeft = left;
+    $('loadChipText').textContent = 'Live simulation ready' + (left === null ? '' : (window.innerWidth < 600 ? ' \u00b7 starts in ' : ' \u00b7 starts when this motion ends, in ') + left + ' s');
+  }
+  function softGo() {
+    hideReadyChip();
+    if (S.softDone) return;
+    S.softDone = true; S.wantLive = false;
+    S.toastOnLive = liveCan();   /* the notice comes from startLive once live runs; otherwise startLive's own notices */
+    startLive();
+  }
+  function toast(t) {
+    var e = $('toast'); e.textContent = t; e.hidden = false; e.classList.remove('out'); liveBadge(); placeBanners();
+    clearTimeout(toast.t); toast.t = setTimeout(function () { e.classList.add('out'); toast.t = setTimeout(function () { e.hidden = true; liveBadge(); }, 600); }, 3500);
+  }
+  /* SOFT: after the notice fades, a small standing label in its place for as long as the simulation runs live (owner,
+     2026-12-09, asked whether the notice should stay) */
+  function liveBadge() {
+    var b = $('liveBadge');
+    if (b) { var was = b.hidden; b.hidden = !(SOFT && S.mode === 'live' && $('toast').hidden); if (was && !b.hidden) placeBanners(); }   /* kept while a slider is dragged: no flicker (owner: "常驻") */
+  }
+  /* SOFT: achieved speed of live simulation, in the status pill when it is slower than real time */
+  function liveRate() {   /* wall clock: the frame step is capped at 0.1 s, so summed steps overstate a slow computer */
+    var L = S.live, eng = L.engine, f = eng.f, now = performance.now();
+    /* a new window whenever the motion restarts (a body change restarts it at frame 0: compared with the last frame seen,
+       not with the window's first, which may itself be 0), the robot changes, or the simulation stood still on purpose
+       (rStale: a slider held, a pause, a hidden tab). Not on a time gap: a very slow computer has long gaps between
+       frames and must still see its speed. Before this, a body change read as "0.3x real time" on a fast computer. */
+    var fresh = L.rEng !== eng || L.rfl === undefined || f < L.rfl || L.rStale;
+    if (L.rClear || L.rEng !== eng) {   /* a new robot or body: no old figure, and the first window (first policy runs are slower) is not shown */
+      L.rClear = false; L.rWarm = true;
+      $('liveBadgeText').textContent = 'Live simulation in your browser';
+    }
+    L.rEng = eng; L.rfl = f; L.rStale = false;
+    if (fresh || eng.done || !S.playing) { L.rf0 = f; L.rt0 = now; return; }
+    if (now - L.rt0 < 3000) return;
+    var r = (f - L.rf0) / 50 / ((now - L.rt0) / 1000) / S.speed, p = $('livePill');
+    L.rf0 = f; L.rt0 = now;
+    if (L.rWarm) { L.rWarm = false; return; }
+    if (p) p.textContent = 'Live: simulated in this tab' + (r < 0.95 ? ', ' + fmt(r, r < 0.1 ? 2 : 1) + '\u00d7 real time on this computer' : '');
+    $('liveBadgeText').textContent = 'Live simulation in your browser' + (r < 0.95 ? ' \u00b7 ' + fmt(r, r < 0.1 ? 2 : 1) + '\u00d7 real time' : '');
   }
   /* the simulator's state now, copied: the drawn links and, with the monitor on, the reference's links */
   function liveSnap() {
@@ -1189,7 +1315,15 @@
     if (!recOf(S.motion)) {
       /* No stored recording (only 12 motions per robot have one): simulate it live instead of stopping on a notice.
          Reported 2026-12-09 by a collaborator: in recorded mode, clicking such a motion left the previous one on screen. */
-      if (liveCan()) { toPreview(); startLive(); return; }   /* the standing robot, not the old recording's last frame, while the robot's file loads */
+      if (liveCan()) {
+        toPreview();
+        if (SOFT && !S.softDone) {
+          if (S.liveReady === S.base) { softGo(); return; }
+          if (S.live.loading) { wantLive(); return; }   /* starts when the download ends; the chip says so */
+          S.softDone = true;   /* no preload ran (reduced motion, data saver, ?live=0, a failed one): the ordinary start */
+        }
+        startLive(); return;
+      }   /* the standing robot, not the old recording's last frame, while the robot's file loads */
       $('noticeText').textContent = 'This motion has no stored recording. Press "Launch live simulation" to simulate it in your browser.';
       $('notice').hidden = false; S.mode = 'preview'; refreshBody(); drawPreview();
       return;
@@ -1233,28 +1367,36 @@
       S.realRoot = S.rootScene[1];   /* the real robot stands here: the camera is set from it */
       cam.target.set(S.rootScene[0], 1.2 * S.realRoot, S.rootScene[2]); cam.jump = true;
       if (autoplay && !reduce) startTrack(); else toPreview();
+      if (SOFT && !S.softDone && S.live.index && S.liveReady !== base) { hideReadyChip(); autoLive(S.live.index); }   /* this robot's own file, before live */
     }).catch(function (e) { fail('Could not load robot ' + base + ': ' + e.message); });
   }
 
   /* ---------------- loop ---------------- */
   function tick(now) {
     requestAnimationFrame(tick);
+    if (SPLIT && S.segMode !== S.mode) {   /* the two mode buttons show which picture this is */
+      S.segMode = S.mode;
+      $('liveBtn').setAttribute('aria-pressed', S.mode === 'live' ? 'true' : 'false');
+      $('trackBtn').setAttribute('aria-pressed', S.mode === 'track' ? 'true' : 'false');
+    }
     var dt = Math.min(0.1, (now - (S.last || now)) / 1000);
     S.last = now;
     if (S.mode === 'track' && S.playing && recOf(S.motion)) {
       var clip = recOf(S.motion);
       if (S.frame >= clip.n - 1) {
         S.hold += dt;
-        if (S.hold > 1.0) { S.frame = 0; S.hold = 0; }
+        if (S.hold > 1.0) { S.frame = 0; S.hold = 0; if (SOFT && S.liveReady === S.base && !S.softDone && !Tour.on) softGo(); }   /* not under a tour: it starts when the tour ends */
       } else {
         S.frame = Math.min(clip.n - 1, S.frame + dt * S.roll.fps * S.speed);
       }
       drawFrame();
     }
+    if (SOFT) readyTick();
     if (S.mode === 'live' && S.live.pendingBody && !S.live.busy && S.live.engine && !(now < S.live.editUntil)) {
       S.live.pendingBody = false; S.live.editing = false; applyLiveBody(); S.live.acc = 0; S.live.hold = 0; refreshBody(); S.skinDirty = true; reskin(); drawLive();
     }
-    if (S.mode === 'live' && S.playing && S.live.engine && !S.live.editing) tickLive(dt);
+    if (S.mode === 'live' && S.playing && S.live.engine && !S.live.editing) { tickLive(dt); if (SOFT) liveRate(); }
+    else S.live.rStale = true;   /* the speed read-out starts a new window when the simulation runs again */
     if (S.skinDirty) reskin();   /* before the picture: the shells of the body as it is now */
     if (S.rootScene && !cam.hold) {   /* cam.hold: a recording keeps the camera where it is */
       var k = 1 - Math.exp(-dt * 4);
@@ -1291,7 +1433,8 @@
     state: function () {
       var e = S.live.engine;
       return { mode: S.mode, base: S.base, motion: S.motion, playing: S.playing, busy: S.live.busy, pending: !!S.live.pendingBody,
-        f: e ? e.f : -1, frames: e ? e.clips[e.ci].frames : 0, failed: e ? e.failed : -1, err: e ? e.maxErr.slice() : null, mass: e ? e.totalMass : null };
+        f: e ? e.f : -1, frames: e ? e.clips[e.ci].frames : 0, failed: e ? e.failed : -1, err: e ? e.maxErr.slice() : null, mass: e ? e.totalMass : null,
+        frame: S.frame, ready: !!S.liveReady, softDone: !!S.softDone, failMsg: $('err').hidden ? null : $('err').textContent };
     },
     skin: function (check) { if (check !== undefined) S.skinCheck = !!check; return Object.assign({ editing: !!S.live.editing, dirty: !!S.skinDirty, ready: !!S.skinReady }, S.skinInfo || {}); },
     step: function (n) {
@@ -1325,18 +1468,309 @@
     camera: function (c) { Object.keys(c).forEach(function (k) { cam[k] = c[k]; }); if (c.dist) { cam.fixed = c.dist; cam.jump = true; }   /* a recording sets the distance itself */ return { az: cam.az, el: cam.el, dist: cam.dist }; }
   };
 
+  /* ---------------- guide ---------------- */
+  /* A tour in the manner of a game tutorial (owner, 2026-12-09: "最好是有个……你能像这个游戏教程一样给个指引"): one control
+     at a time in a spotlight, a card next to it. It opens only from the large "How to play" button (owner, same day: "8个
+     步骤太长了……可以是打开直接玩，然后……一个大的button 点开是八步教程"); the page itself opens straight into play.
+     ?tour=1 opens it at load (tests). */
+  var TOUR = [
+    { t: 'Build your own robot', p: 'One policy moves every robot on this page. Change a robot’s body, pick a motion, and watch the same policy track it, simulated live in your browser.' },
+    { el: '#baseBtn|#bases', tab: 'body', t: 'Pick a robot', p: 'Start from one of 8 humanoid robots the policy was trained on.' },
+    { el: '#presets', tab: 'body', t: 'Or start from a recipe', p: 'Wide hips, long legs, stocky, Hulk, or a random body drawn the way the training bodies were.' },
+    { el: '.side', tab: 'body', t: 'Change the body', p: 'Pick a body part, then drag its sliders. Every slider stays inside the range the training bodies covered.' },
+    { el: '#cats', tab: 'motion', t: 'Pick a kind of motion', p: 'Dance, act it out, walk and run, warm up, or gestures.' },
+    { el: '#motions', tab: 'motion', t: 'Pick a motion', p: 'The robot starts it at once. The dot shows whether the original robot passed the motion in our simulation: round for a pass, square for a fail.' },
+    { el: '#monBtn', tab: 'motion', t: 'See how well it tracks', p: 'Monitor draws the reference motion as a see-through blue robot and plots the tracking error.' },
+    { t: 'Your turn', p: 'Most bodies you can build here are new to the policy. Drag the 3D view to look around. How to play, at the top, shows this tour again.' }
+  ];
+  /* The first visit opens a 3-step tour by itself (owner, 2026-12-09 evening: "强制一个3步的新手教程……做3步新手教程的
+     时候，刚好这手机就在加载这个 simulator"): live simulation downloads behind it, its card says how far, and the end of
+     the tour starts live simulation when it is in. Shown once per browser (localStorage); ?tour=3 shows it again,
+     ?tour=0 never (recordings, tests). "How to play" keeps the 8-step tour above. */
+  var TOUR3 = [
+    { el: '#baseBtn|#bases', tab: 'body', t: 'Pick a robot', p: 'One policy moves all 8 robots. Start from any of them.' },
+    { el: '#presets', tab: 'body', t: 'Change its body', p: 'Try a recipe, or pick a body part and drag its sliders.' },
+    { el: '#motions', tab: 'motion', t: 'Pick a motion', p: 'The same policy tracks it on the body you built, simulated live in your browser.' }
+  ];
+  var Tour = {
+    i: 0, on: false, el: null, timer: 0, steps: TOUR,
+    start: function (steps) {
+      this.steps = steps || TOUR;
+      this.on = true; this.i = 0; $('tour').hidden = false; $('topBtn').hidden = true; document.body.classList.add('touring'); this.show();
+      var self = this; clearInterval(this.timer); this.timer = setInterval(function () { self.place(); }, 250);   /* panels change size while it is up */
+    },
+    /* back to the top of the page, where the 3D view is: on a phone the later steps scroll the page down to the motions
+       and the monitor button (owner, 2026-12-09: "start playing 的时候要跳转回这个主页面") */
+    end: function () {
+      this.on = false; $('tour').hidden = true; clearInterval(this.timer); document.body.classList.remove('touring');
+      if (this.steps === TOUR3) try { localStorage.setItem('byor_tour3', '1'); } catch (e) {}
+      if (SPLIT) setTab('body');   /* building the body is the main thing; the motion keeps playing */
+      if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+      if (SOFT && S.liveReady === S.base && !S.softDone) softGo();   /* loaded during the tour: live now */
+      else if (SOFT && S.liveReady === S.base) readyTick();
+      topWatch();
+    },
+    go: function (d) {
+      var n = this.i + d;
+      if (n < 0) return;
+      if (n >= this.steps.length) { this.end(); return; }
+      this.i = n; this.show();
+    },
+    show: function () {
+      var s = this.steps[this.i];
+      if (SPLIT && s.tab) setTab(s.tab);
+      var el = null;
+      (s.el ? s.el.split('|') : []).some(function (q) { var e = document.querySelector(q); if (e && !e.hidden && e.getClientRects().length) { el = e; return true; } return false; });
+      this.el = el;
+      $('tourStep').textContent = (this.i + 1) + ' / ' + this.steps.length;
+      $('tourTitle').textContent = s.t;
+      $('tourText').textContent = s.p;
+      $('tourBack').hidden = this.i === 0;
+      $('tourNext').textContent = this.i === this.steps.length - 1 ? 'Start playing' : 'Next';
+      if (el) showEl(el);
+      this.place();
+      $('tourNext').focus({ preventScroll: true });
+    },
+    place: function () {
+      if (!this.on) return;
+      tourLoad();
+      var spot = $('tourSpot'), tip = $('tourTip'), el = this.el, W = innerWidth, H = innerHeight, tw = tip.offsetWidth, th = tip.offsetHeight, top, left;
+      var box = function (e, x, y, w, h) { e.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + Math.max(0, w) + 'px;height:' + Math.max(0, h) + 'px'; };
+      if (!el) {
+        box($('tourD0'), 0, 0, W, H); box($('tourD1'), 0, 0, 0, 0); box($('tourD2'), 0, 0, 0, 0); box($('tourD3'), 0, 0, 0, 0);
+        spot.style.cssText = 'display:none';
+        top = (H - th) / 2; left = (W - tw) / 2;
+      } else {
+        var r = el.getBoundingClientRect(), p = 6;
+        var x0 = Math.max(4, r.left - p), y0 = Math.max(4, r.top - p), x1 = Math.min(W - 4, r.right + p), y1 = Math.min(H - 4, r.bottom + p);
+        box($('tourD0'), 0, 0, W, y0); box($('tourD1'), 0, y1, W, H - y1); box($('tourD2'), 0, y0, x0, y1 - y0); box($('tourD3'), x1, y0, W - x1, y1 - y0);
+        box(spot, x0, y0, x1 - x0, y1 - y0);
+        if (y1 + 12 + th <= H) top = y1 + 12; else if (y0 - 12 - th >= 0) top = y0 - 12 - th; else top = H - th - 12;
+        left = Math.min(Math.max(12, (x0 + x1) / 2 - tw / 2), W - tw - 12);
+      }
+      tip.style.left = Math.round(left) + 'px'; tip.style.top = Math.round(Math.max(12, top)) + 'px';
+    }
+  };
+  function tourMaybe() {
+    var q = location.search, seen = false;
+    if (/[?&]tour=1/.test(q)) { Tour.start(TOUR); return; }
+    if (/[?&]tour=0/.test(q)) return;
+    try { seen = localStorage.getItem('byor_tour3') === '1'; } catch (e) {}
+    if (!seen || /[?&]tour=3/.test(q)) Tour.start(TOUR3);
+  }
+  /* the tour card's line about live simulation loading behind it */
+  function tourLoad() {
+    var e = $('tourLoad'), t = '';
+    if (SOFT && !S.softDone) {
+      if (S.live.loading) t = 'Loading live simulation in the background \u00b7 ' + (S.loadPct || 0) + ' %';
+      else if (S.liveReady === S.base) t = 'Live simulation ready: it starts when you finish';
+    }
+    if (e.textContent !== t) e.textContent = t;
+    e.hidden = !t;
+  }
+  /* bring a control into view; on a phone the 3D view stays at the top of the screen (sticky), so a control below it
+     is placed just under it, a control above it (the top bar) by going back to the top */
+  function showEl(el) {
+    var st = SPLIT ? document.querySelector('.viewer') : $('stage').parentNode, sticky = getComputedStyle(st).position === 'sticky', r = el.getBoundingClientRect();
+    if (sticky) {
+      var above = !!(st.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING);
+      if (above) { if (window.scrollY > 0) window.scrollTo(0, 0); return; }
+      var h = st.offsetHeight + (SPLIT ? $('etabs').offsetHeight : 0) + 10;
+      if (r.top < h || r.bottom > innerHeight) window.scrollBy(0, r.top - h);
+      return;
+    }
+    var band = visBand();   /* in the project page's frame: in view of the outer window (scrollIntoView scrolls it too) */
+    if (r.top < band[0] || r.bottom > band[1]) el.scrollIntoView({ block: r.height > 0.7 * (band[1] - band[0]) ? 'start' : 'center' });
+  }
+  /* back to the top (owner, 2026-12-09: on a phone the sliders are below the 3D view, "新手是不知道" to scroll back up;
+     "手机端包括电脑端一个回到顶部的 option"): shown when this page is scrolled, or when it sits in a frame of a longer
+     page (the project page) whose top has scrolled out of view; the full-window desktop page does not scroll */
+  function frameEl() { try { return window.frameElement; } catch (e) { return null; } }
+  /* the part of this page that is on the screen, in this page's coordinates: all of it, or, in a frame of a longer page
+     (the project page) that has scrolled, the rows of the frame inside the outer window (review v38: in the project
+     page's frame the banners stayed at the frame's top, off screen) */
+  function visBand() {
+    var fe = frameEl(), top = 0, bot = window.innerHeight;
+    if (fe) try { var fr = fe.getBoundingClientRect(), ph = fe.ownerDocument.defaultView.innerHeight, off = fr.top + fe.clientTop; top = Math.max(0, -off); bot = Math.min(bot, ph - off); } catch (e) {}
+    return [top, Math.max(top, bot)];
+  }
+  /* the banners (loading chip, one-line notice, live label) on the ceiling of the 3D view: the top of the part of the
+     view that is on screen, pushed below every control over that band (the top bar, however many rows it wraps to; an
+     open robot menu), and on a wide page between the left and right panels, so the robot button, the recipes or a
+     panel are never covered (owner, 2026-12-09) */
+  function placeBanners() {
+    var app = document.querySelector('.app'), sw = document.querySelector('.stagewrap'), sr = sw.getBoundingClientRect();
+    if (!sr.width) return;
+    var box = function (e) { return e && !e.hidden && e.getClientRects().length ? e.getBoundingClientRect() : null; };
+    var band = visBand(), wide = !SPLIT && window.innerWidth > 900, floor = sr.bottom;
+    var L = sr.left + 10, R = sr.right - 10, y = Math.max(sr.top, band[0]) + 10, covers = ['#basePop'];
+    if (wide) {   /* the wide page: the view is the whole window, the controls float over it */
+      var rail = box($('parts')), side = box(document.querySelector('.side')), dock = box(document.querySelector('.dock')), tb = box(document.querySelector('.top'));
+      if (rail) L = Math.max(L, rail.right + 10);
+      if (side) R = Math.min(R, side.left - 10);
+      if (dock) floor = Math.min(floor, dock.top);
+      covers = ['.top', '#basePop'];
+      /* the panels start under the top bar however many rows it wraps to (at 960 px the Legs button covered "How to play") */
+      var tbB = tb ? Math.round(tb.bottom - sr.top) + 'px' : '';
+      if (tbB && app.style.getPropertyValue('--top-b') !== tbB) app.style.setProperty('--top-b', tbB);
+    }
+    var h = 0;
+    ['loadChip', 'toast', 'liveBadge'].forEach(function (id) { var e = $(id); if (!e.hidden) h = Math.max(h, e.offsetHeight); });
+    h = h || 34;
+    for (var k = 0; k < 4; k++) {
+      var moved = false;
+      covers.forEach(function (q) { var r = box(document.querySelector(q)); if (r && r.right > L && r.left < R && r.bottom > y - 2 && r.top < y + h) { y = r.bottom + 8; moved = true; } });
+      if (!moved) break;
+    }
+    y = Math.min(y, Math.max(sr.top + 10, floor - h - 10));   /* never below the view (or onto the dock): a view scrolled off the screen takes its banner with it */
+    var t = Math.round(y - sr.top) + 'px', l = Math.round(L - sr.left) + 'px', rr = Math.round(sr.right - R) + 'px', st = app.style, hh = Math.round(h) + 'px';
+    if (st.getPropertyValue('--ceil-h') !== hh) st.setProperty('--ceil-h', hh);
+    if (st.getPropertyValue('--ceil-t') !== t) st.setProperty('--ceil-t', t);
+    if (st.getPropertyValue('--ceil-l') !== l) st.setProperty('--ceil-l', l);
+    if (st.getPropertyValue('--ceil-r') !== rr) st.setProperty('--ceil-r', rr);
+  }
+  /* SPLIT: move the existing controls (their handlers come with them) into a viewer and a two-tab editor */
+  function splitLayout() {
+    var app = document.querySelector('.app'), stage = document.querySelector('.stagewrap'), dock = document.querySelector('.dock');
+    var mk = function (tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+    var sec = function (label, nodes) { var d = mk('section', 'esec'); if (label) d.appendChild(mk('div', 'eyebrow elab', label)); nodes.forEach(function (n) { d.appendChild(n); }); return d; };
+    app.classList.add('split');
+    var viewer = mk('section', 'viewer'); viewer.setAttribute('aria-label', 'Viewer');
+    app.insertBefore(viewer, stage);
+    viewer.appendChild(stage);
+    ['liveNote', 'err', 'notice'].forEach(function (id) { stage.appendChild($(id)); });
+    viewer.appendChild($('status'));
+    var bar = dock.querySelector('.bar'); viewer.appendChild(bar);
+    $('liveBtn').textContent = 'Live simulation'; $('trackBtn').textContent = 'Recording';
+    $('liveBtn').title = 'The policy moves the robot here and now, in this tab'; $('trackBtn').title = 'A recording of the original robot made in our simulation';
+    $('liveBtn').classList.add('seg'); $('trackBtn').classList.add('seg');
+    var tog = function (ids) { var d = mk('div', 'etog'); ids.forEach(function (id) { d.appendChild($(id)); }); return d; };
+    var ed = mk('aside', 'editor card'); ed.setAttribute('aria-label', 'Editor');
+    var tabs = mk('div', 'etabs', '<button type="button" role="tab" data-tab="body" aria-selected="true">Body</button><button type="button" role="tab" data-tab="motion" aria-selected="false">Motion</button>');
+    tabs.id = 'etabs'; tabs.setAttribute('role', 'tablist');
+    var pb = mk('div', 'epane'), pm = mk('div', 'epane');
+    pb.id = 'paneBody'; pm.id = 'paneMotion'; pb.setAttribute('role', 'tabpanel'); pm.setAttribute('role', 'tabpanel'); pm.hidden = true;
+    $('baseBtn').hidden = true;
+    pb.appendChild(sec('Robot', [$('bases')]));
+    pb.appendChild(sec('', [$('presets')]));
+    pb.appendChild(sec('Body part', [$('parts'), document.querySelector('.side')]));
+    pb.appendChild(tog(['massBtn', 'heavyBtn']));
+    pm.appendChild(sec('', [dock.querySelector('.motionrow')]));
+    pm.appendChild(tog(['monBtn', 'avoidBtn', 'smoothBtn']));
+    ed.appendChild(tabs); ed.appendChild(pb); ed.appendChild(pm);
+    app.insertBefore(ed, dock);
+    dock.hidden = true;
+    tabs.addEventListener('click', function (e) { var t = e.target.getAttribute && e.target.getAttribute('data-tab'); if (t) setTab(t); });
+    /* on a phone the tab bar sticks right under the viewer: its height, kept current */
+    var setVH = function () { document.documentElement.style.setProperty('--viewer-h', viewer.offsetHeight + 'px'); };
+    if (window.ResizeObserver) new ResizeObserver(setVH).observe(viewer); setVH();
+    S.tab = 'body';
+    /* on a phone the playback bar goes to the top of the Motion tab, so the part that stays on screen is only the view,
+       one line of status and the tab bar; on a wider screen it sits under the view like a video player's */
+    var mq = window.matchMedia ? window.matchMedia('(max-width: 900px)') : null;
+    var placeBar = function () { if (mq && mq.matches) { if (bar.parentNode !== pm) pm.insertBefore(bar, pm.firstChild); } else if (bar.parentNode !== viewer) viewer.appendChild(bar); };
+    placeBar();
+    if (mq) { if (mq.addEventListener) mq.addEventListener('change', placeBar); else if (mq.addListener) mq.addListener(placeBar); }
+  }
+  function setTab(t) {
+    if (!SPLIT || S.tab === t) return;
+    S.tab = t;
+    Array.prototype.forEach.call($('etabs').children, function (b) { b.setAttribute('aria-selected', b.getAttribute('data-tab') === t ? 'true' : 'false'); });
+    $('paneBody').hidden = t !== 'body'; $('paneMotion').hidden = t !== 'motion';
+    if (getComputedStyle(document.querySelector('.viewer')).position === 'sticky') {   /* a phone: the new tab from its top, right under the tab bar */
+      var ed = document.querySelector('.editor').getBoundingClientRect(), top = parseFloat(getComputedStyle($('etabs')).top) || 0;
+      if (ed.top < top) window.scrollTo(0, window.scrollY + ed.top - top);
+    } else $(t === 'body' ? 'paneBody' : 'paneMotion').scrollTop = 0;
+  }
+  function topWatch() {
+    var fe = frameEl(), show = window.scrollY > 160 || !!(fe && fe.getBoundingClientRect().top < -80), b = $('topBtn');
+    /* on the wide page the button sits in the dock's top-right corner, next to the row of kinds (fixed at the window's
+       corner it covered Monitor in the project page's frame, review v38); on a phone it floats at the corner */
+    var home = !SPLIT && window.innerWidth > 900 ? document.querySelector('.dock') : document.body;
+    if (b.parentNode !== home) home.appendChild(b);
+    b.hidden = !show || Tour.on;
+  }
+  function toTop() {
+    var how = reduce ? 'auto' : 'smooth', fe = frameEl();
+    if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: how });
+    if (fe && fe.getBoundingClientRect().top < 0) fe.scrollIntoView({ block: 'start', behavior: how });
+  }
+  function wireTour() {
+    $('tourNext').addEventListener('click', function () { Tour.go(1); });
+    $('tourBack').addEventListener('click', function () { Tour.go(-1); });
+    $('tourSkip').addEventListener('click', function () { Tour.end(); });
+    $('guideBtn').addEventListener('click', function () { Tour.start(TOUR); });
+    $('topBtn').addEventListener('click', toTop);
+    window.addEventListener('scroll', placeBanners, { passive: true });
+    window.addEventListener('resize', placeBanners);
+    if (window.ResizeObserver) { var ro = new ResizeObserver(placeBanners); ro.observe(document.querySelector('.top')); ro.observe(document.querySelector('.stagewrap')); ro.observe($('basePop')); }
+    if (window.ResizeObserver) { ro.observe($('parts')); ro.observe(document.querySelector('.side')); ro.observe(document.querySelector('.dock')); }   /* e.g. the look switch widens the rail */
+    $('baseBtn').addEventListener('click', function () { setTimeout(placeBanners, 0); });   /* the robot menu opened or closed */
+    $('skinBtn').addEventListener('click', function () { setTimeout(placeBanners, 0); });
+    placeBanners();
+    window.addEventListener('scroll', topWatch, { passive: true });
+    window.addEventListener('resize', topWatch);
+    topWatch();
+    /* in the project page's frame: follow the outer window's scrolling; the listeners on the outer window are removed when
+       this page goes away (the phone sheet's "Back to the page" removes the frame; a listener left there would keep this
+       whole page, simulator and policy included, in memory: review v38) */
+    try {
+      if (window.frameElement) {
+        var pw = window.parent, onOuter = function () { topWatch(); placeBanners(); };
+        pw.addEventListener('scroll', onOuter, { passive: true }); pw.addEventListener('resize', onOuter);
+        window.addEventListener('pagehide', function () { try { pw.removeEventListener('scroll', onOuter, { passive: true }); pw.removeEventListener('resize', onOuter); } catch (e) {} });
+      }
+    } catch (e) {}
+    document.addEventListener('keydown', function (e) {
+      if (!Tour.on) return;
+      if (e.key === 'Escape') Tour.end();
+      else if (e.key === 'ArrowRight') { e.preventDefault(); Tour.go(1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); Tour.go(-1); }
+    }, true);
+    window.addEventListener('resize', function () { Tour.place(); });
+    window.addEventListener('scroll', function () { Tour.place(); }, { passive: true });
+  }
+
+  /* Open straight into live simulation (owner, 2026-12-09: "开局打开的时候就默认就加载出 simulation 的页面"); the recording
+     plays behind the loading screen meanwhile. Not when the visitor's browser asks to save data (navigator.connection
+     .saveData: live simulation downloads about 68 MB), asks for reduced motion, or the address has ?live=0. */
+  function autoLive(ix) {
+    var save = navigator.connection && navigator.connection.saveData;
+    if (!ix || S.mode === 'live' || S.live.loading || S.softDone) return;
+    if (!S.wantLive && (save || reduce || /[?&]live=0/.test(location.search))) return;   /* Launch pressed early counts as asked */
+    if (!liveCan()) return;
+    if (SOFT) softPreload(); else startLive();
+  }
+
   /* ---------------- start ---------------- */
   if (!window.THREE) { fail('The 3D library did not load.'); return; }
+  if (SPLIT) splitLayout();
   try { initScene(); } catch (e) { fail('This browser could not start the 3D view: ' + e.message); return; }
-  getJSON('config.json').then(function (cfg) {
+  /* In a frame of a longer page (the project page), nothing is fetched or played before the frame is in view (owner,
+     2026-12-09: the default motion loads and plays when the visitor reaches the builder, the first screen stays fast).
+     A page of its own starts at once. */
+  function inView() {
+    return new Promise(function (res) {
+      var fe = frameEl();
+      if (!fe || !window.IntersectionObserver) return res();
+      var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); res(); } });
+      io.observe(document.documentElement);
+    });
+  }
+  inView().then(function () { return getJSON('config.json'); }).then(function (cfg) {
     /* The page offers 8 of the 15 training robots (owner, 2026-12-09). The other robots' data files are still served;
        ?bases=all shows all 15. */
     var SHOWN = ['g1', 'elf3', 'rp1', 'pm01', 't1_29v2', 'z1', 'x2v2', 'n1'];
     if (!/[?&]bases=all/.test(location.search)) cfg.bases = cfg.bases.filter(function (b) { return SHOWN.indexOf(b) >= 0; });
     S.cfg = cfg;
-    S.motion = cfg.motions[4].id;
+    /* the motion playing when the page opens: Hip-hop slides (owner, 2026-12-09 evening, via chat project-page: a
+       default motion; chosen by test byor_motion_test_v1 v1, the only candidate of five that passed on all 8 robots x 6
+       bodies (as built, the four recipes, Hulk heavy) in this page's simulation, worst error 26 % of the fail limit;
+       in place, whole body, no jump, a recording on every robot so it moves at once) */
+    S.motion = cfg.motions.some(function (m) { return m.id === 'm12'; }) ? 'm12' : cfg.motions[4].id;
     buildControls();
-    getJSON('live_index.json').then(function (ix) { S.live.index = ix; $('liveBtn').hidden = false; }).catch(function () {});
-    return selectBase(cfg.bases[0], true);
+    var ixP = getJSON('live_index.json').then(function (ix) { S.live.index = ix; $('liveBtn').hidden = false; return ix; }).catch(function () { return null; });
+    wireTour();
+    return selectBase(cfg.bases[0], true).then(function () { ixP.then(autoLive); tourMaybe(); });
   }).then(function () { requestAnimationFrame(tick); }).catch(function (e) { fail('Could not load the page data: ' + e.message); });
 })();

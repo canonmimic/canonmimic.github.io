@@ -174,13 +174,17 @@ h1 { font: 600 21px/1 var(--font-display); letter-spacing: .01em; margin: 0 6px 
 
 /* dock: motions, then transport */
 .dock { left: 16px; right: 16px; bottom: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
-.motionrow { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.cats { display: flex; gap: 4px; flex: none; }
-.cat { border: 0; background: transparent; padding: 5px 9px; border-radius: calc(var(--radius) * .6); cursor: pointer; font-weight: 600; color: var(--muted); }
+/* kinds of motion and the motions on two separate rows, each with its label (owner, 2026-12-09: the five kinds and the
+   motions were squeezed into one row and hard to tell apart) */
+.motionrow { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.mrow { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.mlab { flex: none; width: 54px; padding-top: 9px; }
+.cats { display: flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: calc(var(--radius) * .7); background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.cat { border: 0; background: transparent; padding: 6px 12px; border-radius: calc(var(--radius) * .55); cursor: pointer; font-weight: 600; font-size: 14px; color: var(--muted); }
 .cat:hover { color: var(--ink); }
 .cat[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
-.motions { display: flex; gap: 6px; overflow-x: auto; min-width: 0; flex: 1; padding: 2px; scrollbar-width: thin; }
-.motion { flex: none; display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 5px 12px; cursor: pointer; white-space: nowrap; }
+.motions { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; flex: 1; padding: 2px; max-height: 128px; overflow-y: auto; scrollbar-width: thin; }
+.motion { flex: none; display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 6px 13px; cursor: pointer; white-space: nowrap; font-size: 14px; }
 .motion:hover { border-color: var(--accent); }
 .motion[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
 .dots { display: flex; gap: 3px; }
@@ -261,6 +265,70 @@ dialog .body b { color: var(--ink); }
 [data-skin="arcade"] .btn.cta { animation: none; }
 @media (prefers-reduced-motion: reduce) { .boot li.on i, .btn.cta, .presets .eyebrow::after { animation: none; } }
 
+/* guide: a spotlight on one control and a card next to it (owner, 2026-12-09: "像这个游戏教程一样给个指引"). The layer lets
+   clicks through, so the visitor can try each control while its card is up. */
+.tour { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+.tour[hidden] { display: none; }
+/* the veil is four panels around the lit control (a 9999 px box-shadow did not show in Chromium screenshots) */
+/* SOFT loading: the download as a small chip at the top of the stage, then a one-line notice in the same place */
+.loadchip, .toast { position: absolute; left: 50%; top: 66px; transform: translateX(-50%); z-index: 5; display: flex; flex-direction: column; gap: 5px;
+  padding: 7px 14px 8px; border-radius: 999px; background: var(--panel-soft); border: 1px solid var(--line); box-shadow: var(--shadow);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font: 500 12.5px/1.2 var(--font-body); color: var(--ink); white-space: nowrap; }
+.loadchip[hidden], .toast[hidden] { display: none; }
+.loadchip b { display: block; height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--accent) 18%, transparent); overflow: hidden; }
+.loadchip i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .25s linear; }
+.toast { padding: 9px 16px; font-weight: 600; background: var(--accent); color: var(--accent-ink); border-color: var(--accent); transition: opacity .6s ease; }
+.toast.out { opacity: 0; }
+.loadchip.ready { flex-direction: row; align-items: center; gap: 10px; padding: 5px 6px 5px 14px; }
+.loadchip.ready b { display: none; }
+.loadchip.ready { white-space: normal; }
+.chipgo { font: 700 12.5px/1 var(--font-body); padding: 6px 12px; border-radius: 999px; border: 0; background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+.chipgo[hidden] { display: none; }
+.livebadge { position: absolute; left: 50%; top: 66px; transform: translateX(-50%); z-index: 5; display: flex; align-items: center; gap: 7px;
+  padding: 5px 12px; border-radius: 999px; background: var(--panel-soft); border: 1px solid var(--line); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  font: 600 12px/1.2 var(--font-body); color: var(--ink); white-space: nowrap; pointer-events: auto; }
+.livebadge[hidden] { display: none; }
+.livebadge i { width: 8px; height: 8px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 0 color-mix(in srgb, var(--good) 60%, transparent); animation: livepulse 2s ease-out infinite; }
+@keyframes livepulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--good) 55%, transparent); } 70%, 100% { box-shadow: 0 0 0 7px transparent; } }
+@media (prefers-reduced-motion: reduce) { .livebadge i { animation: none; } .toast { transition: none; } }
+/* centred with left and right 0: with left 50% the box may only take half the stage and wraps on a phone.
+   On the ceiling of the 3D view (owner, 2026-12-09: "放在这个仿真环境的上半，就是天花板上"): app.js placeBanners sets
+   --ceil-t / --ceil-l / --ceil-r to the top of the part of the view that is on screen and that no control covers (the
+   top bar however many rows it wraps to, an open robot menu), between the side panels on a wide screen. */
+.loadchip, .toast, .livebadge { top: var(--ceil-t, 66px); left: var(--ceil-l, 10px); right: var(--ceil-r, 10px); margin: 0 auto; width: max-content;
+  max-width: calc(100% - var(--ceil-l, 10px) - var(--ceil-r, 10px)); transform: none; }
+/* the notes of the wide page go under the banners */
+@media (min-width: 901px) {
+  .app:not(.split) .livenote, .app:not(.split) #err { top: calc(var(--ceil-t, 66px) + var(--ceil-h, 34px) + 10px); }
+  /* the side panels start under the top bar, however many rows it wraps to (app.js sets --top-b) */
+  .app:not(.split) .rail, .app:not(.split) .side { top: max(70px, calc(var(--top-b, 58px) + 12px)); }
+  .app:not(.split) .side { max-height: calc(100% - max(70px, calc(var(--top-b, 58px) + 12px)) - 170px); }
+  /* the back-to-top button in the dock's top-right corner, next to the row of kinds */
+  .dock .totop { position: absolute; right: 12px; top: 8px; bottom: auto; padding: 5px 12px; font-size: 13px; box-shadow: none; }
+}
+.tour-dim { position: fixed; background: rgba(12, 16, 22, .55); }
+/* the button that opens the tour: large and coloured, the page itself opens straight into play (owner, 2026-12-09) */
+.btn.guide { display: inline-flex; align-items: center; gap: 8px; background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 15px; padding: 8px 16px; }
+.btn.guide i { font-style: normal; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--accent-ink); color: var(--accent); font: 700 13px/1 var(--font-body); }
+.tour-spot { position: fixed; border-radius: 10px; outline: 2px solid var(--cta); }
+.tour-tip { position: fixed; width: min(330px, calc(100vw - 24px)); padding: 14px 16px 12px; pointer-events: auto; display: flex; flex-direction: column; gap: 6px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 18px 50px -20px rgba(0, 0, 0, .5); transition: left .3s ease, top .3s ease; }
+.tour-tip h3 { margin: 0; font: 600 18px/1.25 var(--font-display); color: var(--ink); }
+.tour-tip p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--muted); }
+.tour-step { font: 600 11px/1 var(--font-mono); letter-spacing: .08em; color: var(--cta); }
+.tour-nav { display: flex; gap: 8px; margin-top: 6px; align-items: center; }
+.tour-nav .grow { flex: 1; }
+.tour-nav .btn[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .tour-tip { transition: none; } }
+.tour-load { font: 500 12px/1.35 var(--font-mono); color: var(--accent); }
+.tour-load[hidden] { display: none; }
+/* back to the top (app.js topWatch) */
+.totop { position: fixed; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 6; display: flex; align-items: center; gap: 6px;
+  padding: 10px 16px; border-radius: 999px; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink);
+  font: 600 15px/1 var(--font-body); box-shadow: 0 6px 18px rgba(0, 0, 0, .18); cursor: pointer; }
+.totop[hidden] { display: none; }
+.totop span { font-size: 17px; }
+
 /* narrow screens: the stage on top, the controls below it, one column */
 @media (max-width: 1420px) { .presets .eyebrow .long, #aboutBtn .long { display: none; } .presets .eyebrow .short, #aboutBtn .short { display: inline; } .top h1 { font-size: 18px; }
   [data-skin="arcade"] .top h1 { font-size: 16px; letter-spacing: .1em; } [data-skin="arcade"] .top .btn { letter-spacing: .05em; padding-left: 9px; padding-right: 9px; } }
@@ -272,17 +340,93 @@ dialog .body b { color: var(--ink); }
   .top { order: 1; }
   .stagewrap { order: 2; position: relative; inset: auto; height: 58vh; min-height: 320px; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
   .status { order: 3; position: static; }
-  .rail, [data-skin="arcade"] .rail { order: 4; width: auto; flex-direction: row; overflow-x: auto; }
+  .rail, [data-skin="arcade"] .rail { order: 5; width: auto; flex-direction: row; overflow-x: auto; }
   .part { flex: none; }
-  .side { order: 5; width: auto; max-height: none; }
-  .dock { order: 6; }
+  .side { order: 6; width: auto; max-height: none; }
+  /* motions and the live button right under the stage, above the body-part sliders; the button full width until live
+     simulation has started once (it loses .cta then) (owner, 2026-12-09) */
+  .dock { order: 4; }
+  .bar #liveBtn.cta { order: -1; flex: 1 1 100%; font-size: 17px; padding: 13px 18px; }
   .pop { position: absolute; top: 96px; }
   .notice, .livenote, #err { position: static; order: 3; }
   .trace { left: 8px; right: 8px; bottom: 8px; width: calc(100% - 16px); }
-  .motionrow { flex-wrap: wrap; }
-  .cats { flex: 1 1 100%; min-width: 0; flex-wrap: wrap; }  /* five kinds are wider than a 390 px phone (project-page, 2026-12-09) */
+  .mrow { flex-direction: column; align-items: stretch; gap: 4px; }   /* label above its row; the kinds wrap on a 390 px phone */
+  .mlab { width: auto; padding-top: 0; }
+  .motions { max-height: 150px; }
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+/* a phone held upright: the 3D view stays at the top of the screen while the motions and sliders below it scroll, so a
+   slider moved down there changes the robot in view (owner, 2026-12-09). Held sideways the view would cover most of
+   the screen, so it scrolls with the page there. */
+@media (max-width: 900px) and (min-height: 480px) {
+  .stagewrap { position: sticky; top: 0; z-index: 4; height: 46vh; min-height: 280px; }
+}
+/* ---------- SPLIT layout (app.js splitLayout): a viewer and a two-tab editor ---------- */
+.app.split { display: grid; grid-template-columns: minmax(0, 1fr) clamp(330px, 29vw, 420px); grid-template-rows: auto minmax(0, 1fr);
+  gap: 10px 12px; padding: 10px 14px 12px; box-sizing: border-box; height: 100%; overflow: hidden; }
+.app.split .ui { position: static; }
+.app.split .top { grid-column: 1 / -1; grid-row: 1; }
+.app.split .viewer { grid-column: 1; grid-row: 2; position: relative; display: flex; flex-direction: column; min-height: 0; border: 1px solid var(--line);
+  border-radius: var(--radius); overflow: hidden; background: var(--panel); }
+.app.split .stagewrap { position: relative; inset: auto; flex: 1 1 auto; min-height: 0; height: auto; border: 0; border-radius: 0; z-index: auto; top: auto; }
+.app.split .status { position: static; flex: none; display: flex; flex-direction: row; flex-wrap: wrap; gap: 4px 6px; padding: 6px 10px; pointer-events: auto;
+  border-top: 1px solid var(--line); background: var(--panel); }
+.app.split .status .srow { display: contents; }
+.app.split .viewer > .bar { flex: none; padding: 8px 10px; border-top: 1px solid var(--line); background: var(--panel); gap: 8px; }
+.app.split .bar .btn.seg { border-radius: 999px; }
+.app.split .bar .btn.seg[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.app.split .bar #liveBtn.cta { order: 0; flex: none; font-size: 14px; padding: 8px 14px; }
+.app.split .bar #liveBtn.cta[aria-pressed="false"] { background: var(--cta); color: #fff; border-color: var(--cta); }
+.app.split .bar #scrub { flex: 1 1 120px; min-width: 80px; }
+.app.split .stagewrap .livenote { position: absolute; left: 10px; top: 44px; }
+.app.split .stagewrap #err { left: 10px; top: 44px; }
+.app.split .stagewrap .notice { position: absolute; left: 10px; right: 10px; bottom: 10px; max-width: none; }
+.app.split .stagewrap .trace { left: 10px; right: 10px; bottom: 10px; width: calc(100% - 20px); }
+.app.split .editor { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; min-height: 0; padding: 0; overflow: hidden; }
+.etabs { display: flex; gap: 4px; padding: 6px; border-bottom: 1px solid var(--line); background: var(--panel); }
+.etabs button { flex: 1; border: 0; border-radius: calc(var(--radius) * .7); padding: 10px 12px; font: 600 15px/1 var(--font-body); color: var(--muted);
+  background: transparent; cursor: pointer; }
+.etabs button[aria-selected="true"] { background: var(--ink); color: var(--bg); }
+.etabs button:focus-visible { outline: 2px solid var(--cta); outline-offset: 2px; }
+.epane { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 14px; }
+.epane[hidden] { display: none; }
+.esec { display: flex; flex-direction: column; gap: 8px; }
+.elab { color: var(--muted); }
+.etog { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; border-top: 1px solid var(--line); padding-top: 10px; }
+.app.split .bases { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 0; }
+.app.split .presets .eyebrow::after { animation: none; }
+.app.split .rail { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: auto; flex-direction: row; overflow: visible; }
+.app.split .part { padding: 6px 8px; gap: 6px; }
+.app.split .part svg { width: 18px; height: 18px; }
+.app.split .side { position: static; width: auto; max-height: none; overflow: visible; border: 1px solid var(--line); box-shadow: none; }
+.app.split .side .scroll { overflow: visible; }
+.app.split .motionrow .mrow { flex-direction: column; align-items: stretch; gap: 6px; }
+.app.split .motionrow .mlab { width: auto; padding-top: 0; }
+.app.split .motions { max-height: none; overflow: visible; }
+@media (max-width: 900px) {
+  .app.split { display: flex; flex-direction: column; height: auto; overflow: visible; padding: 8px 10px 16px; gap: 8px; }
+  .app.split .stagewrap { flex: none; height: 40vh; min-height: 230px; order: 1; }
+  .app.split .status { order: 2; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 5px 8px; }
+  .app.split .status::-webkit-scrollbar { display: none; }
+  .app.split .status .pill { white-space: nowrap; }
+  .app.split #liveHud { display: none; }
+  .app.split .epane > .bar { border: 1px solid var(--line); border-radius: var(--radius); padding: 8px; background: var(--panel); }
+  .app.split .editor { overflow: visible; }
+  .app.split .epane { overflow: visible; padding: 10px 10px 14px; }
+  .app.split .viewer > .bar { padding: 6px 8px; gap: 6px; }
+  .app.split .bar .btn { padding-left: 10px; padding-right: 10px; }
+  .app.split .bar .time { font-size: 11px; }
+  .app.split .rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app.split .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* a phone held upright: viewer and tab bar stay at the top while the tab's controls scroll */
+@media (max-width: 900px) and (min-height: 480px) {
+  .app.split .viewer { position: sticky; top: 0; z-index: 4; }
+  .app.split .etabs { position: sticky; top: var(--viewer-h, 0px); z-index: 4; }
+}
+/* the tour card says how far live simulation has loaded; the banners under the tour's shade would repeat it or sit
+   next to the card */
+body.touring #loadChip, body.touring #toast, body.touring #liveBadge { display: none; }
 </style>
 </head>
 <body>
@@ -291,6 +435,10 @@ dialog .body b { color: var(--ink); }
     <canvas id="stage"></canvas>
     <div class="vignette"></div>
     <canvas class="trace" id="trace" hidden aria-label="Tracking error over the motion"></canvas>
+    <!-- SOFT loading (app.js): a small chip instead of the veil, and a one-line notice -->
+    <div class="loadchip" id="loadChip" hidden aria-live="off"><span id="loadChipText">Loading live simulation</span><b><i id="loadChipBar"></i></b><button class="chipgo" id="loadChipGo" type="button" hidden>Start now</button></div>
+    <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+    <div class="livebadge" id="liveBadge" hidden title="Physics and the policy are being computed in this browser tab, nothing on a server"><i aria-hidden="true"></i><span id="liveBadgeText">Live simulation in your browser</span></div>
     <div class="boot" id="boot" hidden role="status" aria-live="polite">
       <div class="core">
         <h2 id="bootTitle">Loading the simulator</h2>
@@ -318,9 +466,10 @@ dialog .body b { color: var(--ink); }
       <button class="btn recipe r2" type="button" data-preset="long" title="Legs near the longest, thin">Long legs</button>
       <button class="btn recipe r3" type="button" data-preset="stocky" title="Short legs and arms, wide hips, shoulders and feet, thick thighs">Stocky</button>
       <button class="btn recipe r5" type="button" data-preset="hulk" title="Widest shoulders, long torso, every limb at its thickest. With Thick = heavy on, the thick limbs are heavy too">Hulk</button>
-      <button class="btn recipe r4" id="randomBtn" type="button" title="A random body drawn the way the training bodies were drawn: all 30 numbers together, with the laws (mass with leg length, torque with weight) and the correlations measured on the 15 training robots">Random</button>
+      <button class="btn recipe r4" id="randomBtn" type="button" title="A random body drawn the way the training bodies were drawn: all 30 numbers together, with the laws (mass with leg length, torque with weight) and the correlations measured on the 15 training robots. Its masses are the drawn ones; with Thick = heavy on, only a limb you make thicker afterwards gains mass">Random</button>
     </div>
     <span class="grow"></span>
+    <button class="btn guide" id="guideBtn" type="button" title="An 8-step tour of this page"><i aria-hidden="true">?</i>How to play</button>
     <button class="btn small" id="skinBtn" type="button" title="Switch between the two looks of this page">Look: studio</button>
     <button class="btn small" id="aboutBtn" type="button" title="What is real here"><span class="long">What is real here</span><span class="short">About</span></button>
   </div>
@@ -352,8 +501,8 @@ dialog .body b { color: var(--ink); }
 
   <div class="ui dock card">
     <div class="motionrow">
-      <div class="cats" id="cats" aria-label="Kinds of motion"></div>
-      <div class="motions" id="motions"></div>
+      <div class="mrow"><span class="eyebrow mlab">Kind</span><div class="cats" id="cats" aria-label="Kinds of motion"></div></div>
+      <div class="mrow"><span class="eyebrow mlab">Motion</span><div class="motions" id="motions" aria-label="Motions"></div></div>
     </div>
     <div class="bar">
       <button class="btn go cta" id="liveBtn" type="button" hidden>Launch live simulation</button>
@@ -363,7 +512,7 @@ dialog .body b { color: var(--ink); }
       <span class="time" id="time">0.00 / 0.00 s</span>
       <button class="btn small" id="speedBtn" type="button">1x</button>
       <button class="btn small" id="massBtn" type="button" aria-pressed="false">Show mass</button>
-      <button class="btn small" id="heavyBtn" type="button" aria-pressed="false" title="Off: a thicker limb is drawn thicker and has thicker collision shapes, its mass stays (the rule the body generator uses). On: a limb w times as thick is up to w squared times as heavy, and the hip and knee torque limits rise with the body weight as in the generator. On, same motors: as heavy, but those torque limits stay, so the body is heavier for its strength. All numbers stay inside the range the training bodies were drawn from: a mass that would leave it is held at its edge.">Thick = heavy: off</button>
+      <button class="btn small" id="heavyBtn" type="button" aria-pressed="true" title="On (the default): a limb w times as thick as the real robot's is up to w squared times as heavy, the torso and feet keep their mass, and the hip and knee torque limits rise with the body weight as in the body generator. Off: a thicker limb is drawn thicker and has thicker collision shapes, its mass stays (the rule the body generator uses). On, same motors: as heavy, but the torque limits stay where they were, so the body is heavier for its strength. Every number stays inside the range the training bodies were drawn from: one that would leave it is held at its edge, and then the torso and feet, or the torque limits, change a little too. A Random body keeps its drawn masses: only a limb made thicker afterwards gains mass. Click: on, off, on with the same motors.">Thick = heavy: on</button>
       <button class="btn small" id="avoidBtn" type="button" aria-pressed="true" title="On a changed body the reference motion is refitted in this tab. On: the arms are kept 3 cm clear of the legs, hips and torso (arms that are longer than the original robot's would otherwise be asked to go through them). Off: no such margin.">Arms clear: on</button>
       <button class="btn small" id="smoothBtn" type="button" aria-pressed="true" title="Draw the pose between two simulation steps (the simulation runs 50 times a second, a screen refreshes 60 or 120 times). Off: every step drawn as it comes.">Smooth: on</button>
       <button class="btn small" id="monBtn" type="button" aria-pressed="false" title="In live simulation: the reference motion as a translucent blue robot, and the tracking error over time">Monitor</button>
@@ -384,6 +533,19 @@ dialog .body b { color: var(--ink); }
       <p>Reference motions come from the BONES-SEED dataset. <a href="https://bones.studio/" target="_blank" rel="noopener">Motion Data by Bones Studio</a>. Physics by <a href="https://mujoco.org/" target="_blank" rel="noopener">MuJoCo</a>.</p>
     </div>
   </dialog>
+</div>
+<button class="totop" id="topBtn" type="button" title="Back to the top" hidden><span aria-hidden="true">&uarr;</span> Top</button>
+<!-- guide: a short tour in the manner of a game tutorial (owner, 2026-12-09); app.js Tour -->
+<div class="tour" id="tour" hidden>
+  <div class="tour-dim" id="tourD0"></div><div class="tour-dim" id="tourD1"></div><div class="tour-dim" id="tourD2"></div><div class="tour-dim" id="tourD3"></div>
+  <div class="tour-spot" id="tourSpot"></div>
+  <div class="tour-tip" id="tourTip" role="dialog" aria-labelledby="tourTitle" aria-live="polite">
+    <div class="tour-step" id="tourStep"></div>
+    <h3 id="tourTitle"></h3>
+    <p id="tourText"></p>
+    <div class="tour-load" id="tourLoad" hidden></div>
+    <div class="tour-nav"><button class="btn small" id="tourSkip" type="button">Skip</button><span class="grow"></span><button class="btn small" id="tourBack" type="button">Back</button><button class="btn go small" id="tourNext" type="button">Next</button></div>
+  </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="core.js"></script>
