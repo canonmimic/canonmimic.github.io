@@ -333,8 +333,8 @@
    "sha256": "762861fb039ac100e035de950ab185488a07f4408380994f7f7c0cd97117df06"
   },
   "index.html": {
-   "bytes": 57059,
-   "sha256": "b9755fee953d20206a905fc98981b5c6dfa8c20ea3b65f725bc9b5fb9334815e"
+   "bytes": 57474,
+   "sha256": "3e8683138b8cb2d1fdd4868df5ad725e875af223cc06eee53a29ebab391d911f"
   },
   "static/fonts/InterVariable.woff2": {
    "bytes": 352240,
@@ -404,6 +404,10 @@
    "bytes": 232134,
    "sha256": "8733c216a7b6ec4f9b7c544a8fcd9e6ac34c6be068ab3cbceb4b065cd352e5d0"
   },
+  "static/videos/i01/zero_rule2_web.mp4": {
+   "bytes": 229662,
+   "sha256": "9c5880a3804aae7673d43f211fb68680408de1913cc8fa754c3eeccdb1ba55d4"
+  },
   "static/videos/launch/canonmimic_demo_v6_web.mp4": {
    "bytes": 11875571,
    "sha256": "1d80ee189d54ff0c072f2100f9649607cdf7cad0be87f5b9335ac0f7ee9e3ce2"
@@ -471,5 +475,5 @@
  },
  "launch_edits": "launch_patch_v1.py",
  "made_from_draft": "w06.html",
- "total_bytes": 314779613
+ "total_bytes": 315009690
 }
