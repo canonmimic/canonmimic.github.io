@@ -333,8 +333,8 @@
    "sha256": "762861fb039ac100e035de950ab185488a07f4408380994f7f7c0cd97117df06"
   },
   "index.html": {
-   "bytes": 56476,
-   "sha256": "7ddf1bc47cf4083e9ff023f3d5076b43d1025ec65ea29d34c32bd66de9cf94bd"
+   "bytes": 56898,
+   "sha256": "3499274d3c51bf93c31a877c3222293607bc13bbdf0f971b0a681e76d3a112ab"
   },
   "static/fonts/InterVariable.woff2": {
    "bytes": 352240,
@@ -399,6 +399,10 @@
   "static/paper/CanonMimic.pdf": {
    "bytes": 3541047,
    "sha256": "823866f8f8bbd8ae46399166575bfefcdbd983b488ccb8c45482b5e50dd2ea21"
+  },
+  "static/videos/i01/torque_rule4_web.mp4": {
+   "bytes": 232134,
+   "sha256": "8733c216a7b6ec4f9b7c544a8fcd9e6ac34c6be068ab3cbceb4b065cd352e5d0"
   },
   "static/videos/launch/canonmimic_demo_v6_web.mp4": {
    "bytes": 11875571,
@@ -467,5 +471,5 @@
  },
  "launch_edits": "launch_patch_v1.py",
  "made_from_draft": "w06.html",
- "total_bytes": 314546896
+ "total_bytes": 314779452
 }
