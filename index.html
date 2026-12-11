@@ -483,9 +483,11 @@
     })();
   </script>
 <script>document.querySelectorAll(".xf").forEach(x => { const d = document.createElement("div"); d.className = "dots"; d.innerHTML = "<i></i><i></i>"; x.appendChild(d);
-  let on = false, id = 0; const go = () => { clearInterval(id); id = setInterval(() => { if (on) x.classList.toggle("b"); }, 3200); };
-  x.addEventListener("click", () => { x.classList.toggle("b"); go(); }); go();
-  if ("IntersectionObserver" in window) new IntersectionObserver(es => { on = es[0].isIntersecting; if (!on) x.classList.remove("b"); }, { threshold: 0.4 }).observe(x); else on = true; });</script>
+  let on = false, id = 0, t1 = 0; const go = () => { clearInterval(id); id = setInterval(() => { if (on) x.classList.toggle("b"); }, 3200); };
+  x.addEventListener("click", () => { clearTimeout(t1); x.classList.toggle("b"); go(); });
+  if ("IntersectionObserver" in window) new IntersectionObserver(es => { on = es[0].isIntersecting; clearTimeout(t1); clearInterval(id);
+    if (on) t1 = setTimeout(() => { x.classList.toggle("b"); go(); }, 1000); else x.classList.remove("b"); }, { threshold: 0.4 }).observe(x);
+  else { on = true; go(); } });</script>
 
 <script>(function(){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('tin');io.unobserve(e.target);}});},{threshold:.2});document.querySelectorAll('h1,.hx,.hl-head,.lead,.sub,.eyebrow').forEach(function(n){io.observe(n);});})();</script>
 <script>
