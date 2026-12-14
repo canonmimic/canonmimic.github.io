@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://canonmimic.github.io/sitemap.xml

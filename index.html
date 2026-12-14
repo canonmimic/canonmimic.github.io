@@ -3,12 +3,72 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CanonMimic</title>
-  <meta name="description" content="A motion tracker that works zero-shot on humanoids it never trained on. Build your own robot in the browser.">
+  <title>CanonMimic: zero-shot cross-embodiment humanoid motion tracking</title>
+  <meta name="description" content="One cross-embodiment policy for humanoid whole-body motion tracking, zero-shot on robots it never trained on. Build your own robot in the browser.">
+  <link rel="canonical" href="https://canonmimic.github.io/">
+  <!-- Site ownership tags (Google Search Console, Bing Webmaster Tools) go on the lines below this one. -->
+  <meta name="citation_title" content="CanonMimic: A Canonical Interface for Zero-Shot Motion Tracking on Unseen Humanoids">
+  <meta name="citation_author" content="Zhao, Gaoxiang">
+  <meta name="citation_author" content="Chen, Geng">
+  <meta name="citation_author" content="Liu, Lingjie">
+  <meta name="citation_publication_date" content="2026/12/10">
+  <meta name="citation_arxiv_id" content="2612.17317">
+  <meta name="citation_abstract_html_url" content="https://arxiv.org/abs/2612.17317">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ScholarlyArticle",
+  "headline": "CanonMimic: A Canonical Interface for Zero-Shot Motion Tracking on Unseen Humanoids",
+  "name": "CanonMimic: A Canonical Interface for Zero-Shot Motion Tracking on Unseen Humanoids",
+  "description": "One cross-embodiment policy for humanoid whole-body motion tracking, zero-shot on robots it never trained on.",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Gaoxiang Zhao",
+      "url": "https://seerier.github.io/",
+      "affiliation": {
+        "@type": "CollegeOrUniversity",
+        "name": "University of Pennsylvania"
+      }
+    },
+    {
+      "@type": "Person",
+      "name": "Geng Chen",
+      "url": "https://jc043.github.io/",
+      "affiliation": {
+        "@type": "CollegeOrUniversity",
+        "name": "University of Pennsylvania"
+      }
+    },
+    {
+      "@type": "Person",
+      "name": "Lingjie Liu",
+      "url": "https://lingjie0206.github.io/",
+      "affiliation": {
+        "@type": "CollegeOrUniversity",
+        "name": "University of Pennsylvania"
+      }
+    }
+  ],
+  "datePublished": "2026-12-10",
+  "url": "https://canonmimic.github.io/",
+  "sameAs": "https://arxiv.org/abs/2612.17317",
+  "identifier": "arXiv:2612.17317",
+  "image": "https://canonmimic.github.io/static/images/home_card_v1.jpg",
+  "inLanguage": "en",
+  "keywords": [
+    "cross-embodiment",
+    "humanoid",
+    "whole-body motion tracking",
+    "zero-shot",
+    "unseen robots"
+  ]
+}
+  </script>
   <meta name="twitter:card" content="summary_large_image">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="CanonMimic: one policy, any humanoid">
-  <meta property="og:description" content="A motion tracker that works zero-shot on humanoids it never trained on. Build your own robot in the browser.">
+  <meta property="og:title" content="CanonMimic: zero-shot cross-embodiment humanoid motion tracking">
+  <meta property="og:description" content="One cross-embodiment policy for humanoid whole-body motion tracking, zero-shot on robots it never trained on. Build your own robot in the browser.">
   <meta property="og:image" content="https://canonmimic.github.io/static/images/home_card_v1.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -68,7 +128,7 @@
     .hero .wordmark { font:600 clamp(32px, 5.44vw, 76px)/1 var(--display); letter-spacing:-.04em; margin:0 0 clamp(8px, 1vw, 14px); color:var(--ink); }
     .hero h1 { font:600 clamp(24px, 3.2vw, 44px)/1.08 var(--display); letter-spacing:-.025em; margin:0; text-wrap:balance; }
     .hero h1 .dim { color:var(--ink2); }
-    .hero .sub { font-size:clamp(17px, 1.6vw, 21px); color:var(--ink); margin:12px auto 0; max-width:34em; line-height:1.35; }
+    .hero .sub { font-size:clamp(17px, 1.6vw, 21px); color:var(--ink); margin:12px auto 0; max-width:50em; line-height:1.35; text-wrap:balance; }
     .hero-cta { margin:36px 0 0; } .cta { display:inline-flex; align-items:center; height:clamp(48px, 4.4vw, 58px); padding:0 clamp(26px, 2.6vw, 36px); border-radius:999px; background:var(--acc); color:#F6F1E9; font:500 clamp(17px, 1.5vw, 21px)/1 var(--display); letter-spacing:-.01em; } .cta:hover { text-decoration:none; background:#B34A1E; } .cta:focus-visible { outline:3px solid var(--acc); outline-offset:3px; }
     .hero .stat { font-size:14px; color:var(--ink2); margin:8px 0 0; } .hero .stat b { color:var(--ink); font-weight:600; }
     .hero .media { flex:1; min-height:0; margin-top:14px; background:none; border-radius:0; }
@@ -196,7 +256,7 @@
     <div class="wrap">
       <p class="wordmark">CanonMimic</p>
       <h1>One policy. <span class="dim">Any humanoid.</span></h1>
-      <p class="sub">A motion tracker that works zero-shot on humanoids it never trained on.</p>
+      <p class="sub">A cross-embodiment whole-body motion tracker that works zero-shot on humanoids it never trained on.</p>
       <p class="hero-cta"><a class="cta" href="#build">Build your own robot</a></p>
     </div>
     <div class="media"><div class="wrap" style="padding:0">

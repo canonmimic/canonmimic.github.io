@@ -2,6 +2,10 @@
 
 Project page of "CanonMimic: A Canonical Interface for Zero-Shot Motion Tracking on Unseen Humanoids".
 
+CanonMimic is a cross-embodiment policy for humanoid whole-body motion tracking that works zero-shot on robots it never trained on.
+
+Page: https://canonmimic.github.io/ . Paper: https://arxiv.org/abs/2612.17317 .
+
 Gaoxiang Zhao*, Geng Chen*, Lingjie Liu. University of Pennsylvania. *Equal contribution.
 
 - `index.html`: the page.
