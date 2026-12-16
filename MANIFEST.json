@@ -97,104 +97,104 @@
    "sha256": "6e6053cb84be1e8e7d0d67de9cd550e15232586edeef3268955e66ed99afb20e"
   },
   "build-your-own-robot/config.json": {
-   "bytes": 62050,
-   "sha256": "855fcfb7a0bebfcf559dfa754027420752d8bf270a706f276729adb6ef0b5c3e"
+   "bytes": 65646,
+   "sha256": "a911414264efe2c6d8f6b85f06360bfc1da94ff8e9cecc22b530acbdba632be2"
   },
   "build-your-own-robot/core.js": {
    "bytes": 8863,
    "sha256": "da70a93aeb84391287234f9b8e5395e13ef9f2403ebf77f4b886db6479b8f493"
   },
   "build-your-own-robot/index.html": {
-   "bytes": 54198,
-   "sha256": "484283f4707c95fed76371b325b5ccf8a93bd7051c12ded7a311997ea8d46f03"
+   "bytes": 54236,
+   "sha256": "80753b60fcfd5d9a86880f0db07be1c3d420df36daf92562055ffaf8bc99d567"
   },
   "build-your-own-robot/live.js": {
    "bytes": 29607,
    "sha256": "ab1a737a10bd931c4f64e8d07ad9970f6e785ffeebba71db91e3ff00abd3235d"
   },
   "build-your-own-robot/live_a3.json": {
-   "bytes": 7595601,
-   "sha256": "386793a1a6efd52ea7db8fb2b5a58c91fb9a6275caf041d423b7adf4be6b8b7e"
+   "bytes": 7622629,
+   "sha256": "d4e5ad043da8fb6c41b151e1f8f2bf2a00a727989f5c2e2085c83be486bd541e"
   },
   "build-your-own-robot/live_diver.json": {
    "bytes": 639824,
    "sha256": "2d29e76be02ebc4eeb1bfb0645819843ccd23240c95d484105ea800f2d6d4284"
   },
   "build-your-own-robot/live_e1.json": {
-   "bytes": 7267686,
-   "sha256": "5cf10da1b0fa00a90e6b7cf9c237c7c1e615886d7a05b3371c81418cb72f97ec"
+   "bytes": 7288129,
+   "sha256": "5cb0b58b9add12faff0f4a262cf5d666914c670f1e41518cb834f7ba7b670f2c"
   },
   "build-your-own-robot/live_elf3.json": {
-   "bytes": 9940622,
-   "sha256": "1213772136bf6175a75f431de7ece04f99bd24caea135f710fb4cad38648254e"
+   "bytes": 9971899,
+   "sha256": "5b7a6f82520f69ac732d62c3e98ad61a228048be0cec2bcff471f57f57454d69"
   },
   "build-your-own-robot/live_g1.json": {
-   "bytes": 11211778,
-   "sha256": "1e2eb2c4beaacebf5fdefeaed4f4780f217d1324184c7919c7677304f384c5a6"
+   "bytes": 11228425,
+   "sha256": "8e93091d7b374c88c658a34d3ea43938e07a9b58dcba516d641aa4027b07c851"
   },
   "build-your-own-robot/live_h1_2.json": {
-   "bytes": 7340393,
-   "sha256": "f01abe8142d5b686332c44ad48c9dbc63b07f0ba302a94f496d4bdba9d5c069b"
+   "bytes": 7361802,
+   "sha256": "dc7a73e5bb938cb7c6128149d997c679d67d6bd4e7862f76718fb47ce505136f"
   },
   "build-your-own-robot/live_h2.json": {
-   "bytes": 7465772,
-   "sha256": "387a674ba9191c46cc021dbab605d0b400b4c1dc567c6fe132ec20fa005e28e6"
+   "bytes": 7487812,
+   "sha256": "14baac4b8eb2b98c6e4b0549d6f1c5fcd07c615c37e3b8f644d0374bf63f8a30"
   },
   "build-your-own-robot/live_h2x.json": {
-   "bytes": 8204755,
-   "sha256": "a9423e4756b76b67a8f525131cbe38d526bab9a78d3f7293d343422db5ceed76"
+   "bytes": 8257456,
+   "sha256": "9d48841e1319adb2a0610f1491d8c497160600dea9771c918fbb5fe04f80dda5"
   },
   "build-your-own-robot/live_index.json": {
    "bytes": 9724,
-   "sha256": "00cfe54eaf22e5340bc21f077f43035aeaf63e497ad17e9569a3660de3714d7b"
+   "sha256": "02de5d23d6e37afe82cab17fef0d36d615d4ea40a4d4f4f0f4e79cf880097dcc"
   },
   "build-your-own-robot/live_luna.json": {
-   "bytes": 8797449,
-   "sha256": "72be6ad7a9b3e7520fb50bfde4abc1e72b2c9b96e8cd4cb56eca8fbb51cb89a6"
+   "bytes": 8881407,
+   "sha256": "240ec1dc066cf450f6661478906864599ccc0f0098aefbc451df378503d3ce3a"
   },
   "build-your-own-robot/live_mannequin.json": {
    "bytes": 817537,
    "sha256": "319f03213d2ca930fccfdba947c55b788454d1fcbdba601e54dc2f7d105f1818"
   },
   "build-your-own-robot/live_n1.json": {
-   "bytes": 9846883,
-   "sha256": "98219f06c0a9f2f4afb02e65649d858edeaf339e7870e2c07aa2bcf61ae536c3"
+   "bytes": 9877397,
+   "sha256": "e12d61dd71855d262c86617e13c871f77d8c864a4dae85885ebe4ed6d515eff8"
   },
   "build-your-own-robot/live_oli.json": {
-   "bytes": 7501140,
-   "sha256": "8fd3c49f3251cfb873255d8b0bdf7791e2ba6ce9c8a8871b239cc507933400bb"
+   "bytes": 7527553,
+   "sha256": "d608d82e129a1546ec9cc0088f21d0b2726a31ff9437e007684c3fbbfc412a13"
   },
   "build-your-own-robot/live_pm01.json": {
-   "bytes": 9875908,
-   "sha256": "6003d4014005991c4a07825321adbb7e65caa0ab55797601c08a0175a98b3849"
+   "bytes": 9907255,
+   "sha256": "3a4f1d53fb36b1e35beca3c30bf0b9dad4691cad9e50e0e98f3acd2d5ee82837"
   },
   "build-your-own-robot/live_porcelain.json": {
    "bytes": 888427,
    "sha256": "b1710a8505aa36acf54d931c63438d0419954ca520334a01051f8b5db3c3ace1"
   },
   "build-your-own-robot/live_rp1.json": {
-   "bytes": 9814864,
-   "sha256": "b87921bb3a3050290fb42fcfc849cd51a88073bac8aa78135b3dacaa4f34a2a8"
+   "bytes": 9841397,
+   "sha256": "7d27a7438f0e5cfc97e2376cca7869d15fd05fe20c1d849e8b89796f9b1777eb"
   },
   "build-your-own-robot/live_sentinel.json": {
    "bytes": 698389,
    "sha256": "b94e65a04b8ca62329bbfb177845b0ed2f25c9b2f2a936fd240966e94ddffb9d"
   },
   "build-your-own-robot/live_t1_29v2.json": {
-   "bytes": 9817154,
-   "sha256": "c546d874a490306efc99ee52acb881461869874a58bb982dd844f80b72ef77de"
+   "bytes": 9847047,
+   "sha256": "2b0790630bbd18b280afd34465beb9aa52e9cfe17e5be94761ffbb151a341539"
   },
   "build-your-own-robot/live_titan.json": {
    "bytes": 823374,
    "sha256": "ea168e2871107ee6c7aae385340f2bec9e030d412e794bb6c920297dc3da0929"
   },
   "build-your-own-robot/live_x2v2.json": {
-   "bytes": 10530508,
-   "sha256": "f4e62e3021dd68af778c225c9d3e6d197e84b856f02e594cf948546f05fd8c09"
+   "bytes": 10581705,
+   "sha256": "083b7647f2ef61ef83e1b6f6ca3a0afb40595e5bfe69f368b2e0acc38c540204"
   },
   "build-your-own-robot/live_z1.json": {
-   "bytes": 10667343,
-   "sha256": "b57cb6a542a0f5e2a98d99faf6345ed9af71ee167120584148838a43913f7864"
+   "bytes": 10731022,
+   "sha256": "f8b15ab45aceef6db7d6d1b414859c0f923b29bd836f6bb699536582914ec172"
   },
   "build-your-own-robot/mujoco.js": {
    "bytes": 170101,
@@ -217,16 +217,16 @@
    "sha256": "c21d9c326d453a4a61398270c804d5979e118540597cb0c07f7b3d64e6098234"
   },
   "build-your-own-robot/policy_onnx_part0.json": {
-   "bytes": 16777357,
-   "sha256": "8d8b9c9ee8bd7a39e4875112dc0ad96e7937528ea21fefef9b4ea57ddfa68d0f"
+   "bytes": 16776333,
+   "sha256": "589855df593254dd93b8afd87803a702e5db9a972b89a6a930b113813927b916"
   },
   "build-your-own-robot/policy_onnx_part1.json": {
-   "bytes": 16777357,
-   "sha256": "db2421784995e3d0a80ac116e4cf81a7cf2a30a3051c08a4479451347ce38910"
+   "bytes": 16776333,
+   "sha256": "08aa37b256f3d607fff9e14333f3a40b3a9c63d79f340d55da741319640d83c0"
   },
   "build-your-own-robot/policy_onnx_part2.json": {
-   "bytes": 2542697,
-   "sha256": "7530d9b800353294479c3e40ce15da555f118fecd2a99203939618194017373e"
+   "bytes": 2544745,
+   "sha256": "b70bb297894e040ef65847c8b6926e3846a86ea6b0c4827fe45e0abd4daff7ba"
   },
   "build-your-own-robot/retarget.js": {
    "bytes": 16685,
@@ -249,84 +249,84 @@
    "sha256": "53f3a3cdf5503fb0599dd82b904b7f6df9de21b73d085f234676d734a4e1ad11"
   },
   "build-your-own-robot/roll_a3.json": {
-   "bytes": 452764,
-   "sha256": "5b152cd440087cbd773318c43b21d612f4143705be27776d1e57bafd84e09c46"
+   "bytes": 452200,
+   "sha256": "2b7abda3f00165cdcbd4e7e06b8ae08800ff15af1baae139aaf7516f6b9a602b"
   },
   "build-your-own-robot/roll_diver.json": {
    "bytes": 91,
    "sha256": "67f56df50ff23bd86ffd0d2f25c1f40d822971a8d2259843e783a6dfb61a34aa"
   },
   "build-your-own-robot/roll_e1.json": {
-   "bytes": 394968,
-   "sha256": "48f49d95703b5d6fa38331b777db413215752c21c21d5e671e3137998f936aeb"
+   "bytes": 394404,
+   "sha256": "a67c37860aaac3932aeb6b78dfdd8d27f3b7982678c583b83029cb2b93f0ca4f"
   },
   "build-your-own-robot/roll_elf3.json": {
-   "bytes": 475906,
-   "sha256": "2004f3e714d925bd05b2c270ceed6dc78a76c0696198f779e851a35723bfabba"
+   "bytes": 475342,
+   "sha256": "a72c18ed38a841bc1e17802e021aaa2655a41d65bc698af3921345474fd325e0"
   },
   "build-your-own-robot/roll_g1.json": {
-   "bytes": 452764,
-   "sha256": "e6a9b0cfe0b01e868296fc52ad862c200beca07e57796330acf64cf2f620fa4b"
+   "bytes": 452200,
+   "sha256": "7ee77441a37f22be355d8af6dfb0e84b6796bb771cf971852eab3bb311309e05"
   },
   "build-your-own-robot/roll_h1_2.json": {
-   "bytes": 429658,
-   "sha256": "b3a2f469ab0f97ab295984197fad20782bc7aa51172a286aa814739c8e882c29"
+   "bytes": 429094,
+   "sha256": "6b06d69c28eb229c12d5c2b0883affd6df410aea5515c7a3b995682eb7bfada4"
   },
   "build-your-own-robot/roll_h2.json": {
-   "bytes": 452776,
-   "sha256": "55693005578e1bf7c7563a6a0ef320b175f4c19fec5ea25709ed470fdfb23e41"
+   "bytes": 452200,
+   "sha256": "114bdde6510936839dc16ebfd678119f77e2393b6102c3f80ea7b535b77292dc"
   },
   "build-your-own-robot/roll_h2x.json": {
-   "bytes": 452765,
-   "sha256": "8fafa76973a631518c3055e463f227188916f794b48b3c1b80add86629f60b1f"
+   "bytes": 452201,
+   "sha256": "398daac777e764f96003296b9d336044307747a9284576f89517e0e1d7955e88"
   },
   "build-your-own-robot/roll_luna.json": {
-   "bytes": 429658,
-   "sha256": "957111f348df520e9adae783ec134110738ac5cef32c922ec36d971ccd3f9720"
+   "bytes": 429094,
+   "sha256": "572b6484fb7403c924d435b9be68ff0b30bd892ac9a4992974e5b16dcc67ca60"
   },
   "build-your-own-robot/roll_mannequin.json": {
    "bytes": 95,
    "sha256": "15baad86d20fe6375b1c2906433f6d3b025b7e008182265ae0c028456cfd4e21"
   },
   "build-your-own-robot/roll_n1.json": {
-   "bytes": 383388,
-   "sha256": "5f411196f7f3f99c05837455d4cf7461e6b3d84945fc8710a39280bf7ae95959"
+   "bytes": 382824,
+   "sha256": "e143a8ee73c9b833080d1441073c4be5f5c7706d6824bb80df5f9a0e26ff43ed"
   },
   "build-your-own-robot/roll_oli.json": {
-   "bytes": 475905,
-   "sha256": "df11eb49d2d19d64301fe55ab24d3a247bf9eb597d23605d6adf3686167b5dac"
+   "bytes": 475341,
+   "sha256": "197426b7ebcd7711bcc38c288a9b996d903eabb3a76fab73bd170939450c7fd0"
   },
   "build-your-own-robot/roll_pm01.json": {
-   "bytes": 383390,
-   "sha256": "29e0640ef416f04476d017f2ce20a6a07b0cf19e3f816d3a2cbfd8cad5e5bab2"
+   "bytes": 382826,
+   "sha256": "0980c501c0ea828c369b94065be83658621183a87162ebe633455e886c3e6ba3"
   },
   "build-your-own-robot/roll_porcelain.json": {
    "bytes": 95,
    "sha256": "001ca9d397835a7c8a82b901d203bd78556f7a1c5fec4b329090e3ae2b809954"
   },
   "build-your-own-robot/roll_rp1.json": {
-   "bytes": 394969,
-   "sha256": "9bd333d2920e7d7480de127f3403c61f1f3b745ab2cc2835d8b695a4c369387e"
+   "bytes": 394405,
+   "sha256": "0ca8f8438b274937719f0f47b822ab09988bf63f67faa0e76567c82fc87fef0f"
   },
   "build-your-own-robot/roll_sentinel.json": {
    "bytes": 94,
    "sha256": "f3a639d84b4feeadfd007aec0c0be8ae97a6039cf401cce6b531644d7a6c17e7"
   },
   "build-your-own-robot/roll_t1_29v2.json": {
-   "bytes": 452769,
-   "sha256": "98132a18330326e33cf4cc7358c19ff0e0ebfd9990379e8fe30da7d620714ffb"
+   "bytes": 452205,
+   "sha256": "9627a6d2149f30bec45f84bc34348455a3b1d04167e9fa40a840b52bb32e4530"
   },
   "build-your-own-robot/roll_titan.json": {
    "bytes": 91,
    "sha256": "8f2f883427c9b06de731166cbe0c340e0c75d65cea67f9d7e0f369074d7a0adc"
   },
   "build-your-own-robot/roll_x2v2.json": {
-   "bytes": 475906,
-   "sha256": "39015c19af34ee7dbf8b7e2be285b102579b737a8cc4fb6243b667b52284c9fa"
+   "bytes": 475342,
+   "sha256": "70623474b9db45b8c503c39b5be5b915fec5cd4d2dd4f7860271af8a93027e77"
   },
   "build-your-own-robot/roll_z1.json": {
-   "bytes": 383388,
-   "sha256": "748b9090c41921cd647255979258c4b75b2ec87f5951723055e87bf00f07c5cd"
+   "bytes": 382824,
+   "sha256": "a914bed059afa63c1642828c73c36bc9b1f085cad47a656dbb4c1b20f17dca2f"
   },
   "build-your-own-robot/skin.js": {
    "bytes": 7301,
@@ -487,5 +487,5 @@
  },
  "launch_edits": "launch_patch_v1.py",
  "made_from_draft": "w06.html",
- "total_bytes": 315120516
+ "total_bytes": 315650757
 }
