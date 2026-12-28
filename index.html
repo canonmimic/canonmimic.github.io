@@ -228,6 +228,7 @@
     .hero .media .wrap:hover .fctl, .fctl:focus-within, .fctl.on { opacity:1; } @media (hover:none) { .fctl { opacity:1; } .fvol { display:none; } }
     .fbtn { flex:none; width:32px; height:32px; display:grid; place-items:center; border-radius:50%; border:1px solid rgba(29,29,31,.22); background:rgba(255,255,255,.8); color:var(--ink); cursor:pointer; padding:0; }
     .fbtn svg { width:14px; height:14px; fill:currentColor; }
+    .media.rv { position:relative; } .rv-snd { position:absolute; right:14px; bottom:14px; } .rv video[controls] + .rv-snd { display:none; }
     .fbar { position:relative; flex:1; height:22px; cursor:pointer; touch-action:none; }
     .fbar::before { content:""; position:absolute; left:0; right:0; top:9px; height:4px; border-radius:2px; background:rgba(29,29,31,.22); }
     .fbar i { position:absolute; left:0; top:9px; height:4px; width:0; border-radius:2px; background:var(--acc); }
@@ -296,6 +297,20 @@
         <a class="pill" href="build-your-own-robot/index.html" target="_blank" rel="noopener">Open in a new tab</a>
       </div>
       <p class="cap">Physics and the policy run in your browser, nothing is computed on a server.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="real">
+    <div class="mid center">
+      <p class="eyebrow">Real robot</p>
+      <h2 class="hx">Unseen robot.<br><span class="dim">Unseen motions.</span></h2>
+      <p class="lead">A CanonMimic policy trained without the Unitree G1 follows unseen motions on it, zero-shot.</p>
+    </div>
+    <div class="wrap">
+      <div class="media rv"><video id="realfilm" data-auto muted loop playsinline preload="metadata" poster="static/images/real/g1_unseen_onetake_poster.jpg" aria-label="A real Unitree G1 in a lab follows five dance motions one after another, in one take."><source src="static/videos/real/g1_unseen_onetake_web.mp4" type="video/mp4"></video>
+        <button class="fbtn rv-snd" id="realsnd" type="button" aria-label="Turn sound on"><svg viewBox="0 0 16 16"><path d="M2 6h3l4-3.5v11L5 10H2z"/><path d="M11 5.5l4 5M15 5.5l-4 5" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></button></div>
+      <p class="cap">One continuous take at 1× speed.</p>
+      <details class="more"><summary>Details</summary><p>This policy was trained in simulation on 15 base robots and on bodies generated from them. The base robots are Elf 3, H2X, Oli, Luna, Unitree H1-2, RP1, A3, PM01, E1, Unitree H2, Booster T1, Z1, X2, N1 and DR02 Pro. The Unitree G1 is not one of them, and none of the generated bodies was made from it. The policy runs zero-shot on the real G1.</p></details>
     </div>
   </section>
 
@@ -430,7 +445,7 @@
   <section class="band notes" style="border-top:1px solid var(--hair)">
     <div class="copy">
       <p>Results: one training run (one seed), 40,000 policy updates, longer than the runs in the paper. Eight robots, 9,049 held-out motions each, 72,392 robot and motion pairs. Simulation only.</p>
-      <p>Videos: every robot or body is simulated alone and placed in the picture afterwards. Changes of shape and fade-ins are edits. Robots that fail are kept in the videos and tiles.</p>
+      <p>Simulation videos: every robot or body is simulated alone and placed in the picture afterwards. Changes of shape and fade-ins are edits. Robots that fail are kept in the videos and tiles.</p>
     </div>
   </section>
 
@@ -447,7 +462,7 @@
   </section>
   </main>
 
-  <footer><div class="copy"><a href="https://bones.studio/" style="color:inherit;text-decoration:underline">Motion Data by Bones Studio</a>. All robots are shown in simulation.</div></footer>
+  <footer><div class="copy"><a href="https://bones.studio/" style="color:inherit;text-decoration:underline">Motion Data by Bones Studio</a>. All robots are shown in simulation, except the Unitree G1 in the real-robot film.</div></footer>
 
   <script>
     // Results at 40,000 updates: pass counts are in the repository record docs/state/champion.md (checked 2026-12-08).
@@ -604,6 +619,16 @@
     const wx = () => WeixinJSBridge.invoke('getNetworkType', {}, kick);
     if (window.WeixinJSBridge) wx(); else document.addEventListener('WeixinJSBridgeReady', wx, false);
   })();
+</script>
+<script>
+  /* Real-robot film: its sound is off until the visitor turns it on, as for the opening film. data-sound keeps the phone fix above from muting it again.
+     The film stops whenever it has left the window, so its sound never plays on unseen. */
+  (function () { const v = document.getElementById('realfilm'), b = document.getElementById('realsnd'); if (!v || !b) return;
+    const SM = '<svg viewBox="0 0 16 16"><path d="M2 6h3l4-3.5v11L5 10H2z"/><path d="M11 5.5l4 5M15 5.5l-4 5" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>', SO = '<svg viewBox="0 0 16 16"><path d="M2 6h3l4-3.5v11L5 10H2z"/><path d="M11 5a4 4 0 010 6M12.8 3.2a6.5 6.5 0 010 9.6" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>';
+    const show = () => { b.innerHTML = v.muted ? SM : SO; b.setAttribute('aria-label', v.muted ? 'Turn sound on' : 'Turn sound off'); };
+    v.addEventListener('volumechange', () => { if (!v.muted) v.dataset.sound = '1'; show(); });
+    b.addEventListener('click', e => { e.stopPropagation(); v.dataset.sound = '1'; v.muted = !v.muted; if (!v.muted) v.volume = 1; show(); if (v.paused) v.play().catch(() => {}); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => { if (!es[es.length - 1].isIntersecting) v.pause(); }).observe(v); })();
 </script>
 </body>
 </html>

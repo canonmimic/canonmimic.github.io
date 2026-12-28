@@ -21,4 +21,4 @@ Motion Data by Bones Studio (https://bones.studio/). Training data includes Moti
 
 The robot models belong to their makers and are under their makers' licences.
 
-All robots are shown in simulation.
+All robots are shown in simulation, except the Unitree G1 in the real-robot film.

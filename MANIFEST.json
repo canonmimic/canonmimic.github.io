@@ -5,8 +5,8 @@
    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
   "README.md": {
-   "bytes": 1141,
-   "sha256": "6d4fb2982ffb491dcdac75f62ae30062b945a2b00909da526fb081154b0c795c"
+   "bytes": 1187,
+   "sha256": "c5b16e92b893de563376a0a43495fb88f190cc209e1b87b5da2afb537d8c2615"
   },
   "build-your-own-robot/app.js": {
    "bytes": 142758,
@@ -333,8 +333,8 @@
    "sha256": "762861fb039ac100e035de950ab185488a07f4408380994f7f7c0cd97117df06"
   },
   "index.html": {
-   "bytes": 59878,
-   "sha256": "ae3046a69469e017b7d0dc6b97f7d66effa5673b424b099d39501a4a08390d6d"
+   "bytes": 62868,
+   "sha256": "9ff74b4ee8f3096e64a4a4db9d15d95ca28b3cc6f9d10bc1987f0faf00cd3216"
   },
   "robots.txt": {
    "bytes": 74,
@@ -375,6 +375,10 @@
   "static/images/posters/lineup7_dance.jpg": {
    "bytes": 40921,
    "sha256": "9cc19dd27020ac3866d99ba2a9b2f62474c3b0c1b583c42db11250941afa623e"
+  },
+  "static/images/real/g1_unseen_onetake_poster.jpg": {
+   "bytes": 76276,
+   "sha256": "8f07c105195f410b61697c18064f376abe4169b85c93c287d97544a6a1da8939"
   },
   "static/images/s16/lean_rule2_canon.jpg": {
    "bytes": 51495,
@@ -427,6 +431,10 @@
   "static/videos/launch/canonmimic_demo_web.mp4": {
    "bytes": 6947335,
    "sha256": "a5c245d31832482f92b10ace8600a09ec107d15a7a089435dc1ae8435d50e5ea"
+  },
+  "static/videos/real/g1_unseen_onetake_web.mp4": {
+   "bytes": 11815844,
+   "sha256": "5ecc9b15fe7abf5ede17e65397cd88c976fac6bbbb603ce187dbfab38ba2160e"
   },
   "static/videos/s06/lineup7_dance_web.mp4": {
    "bytes": 3035943,
@@ -487,5 +495,5 @@
  },
  "launch_edits": "launch_patch_v1.py",
  "made_from_draft": "w06.html",
- "total_bytes": 315120516
+ "total_bytes": 327015672
 }
